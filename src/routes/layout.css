@@ -27,8 +27,61 @@
 	}
 }
 
+/*
+ * Heatmap ramps, measured rather than eyeballed: each arm steps evenly in OKLab
+ * lightness from the neutral midpoint, and each step names the label ink that
+ * reads on it (APCA Lc 61 or better).
+ * Speed is diverging: blue for faster than your average, orange for slower.
+ * Errors are sequential toward the error red, which also marks mistakes elsewhere.
+ */
 :root {
 	color-scheme: light dark;
+
+	--heat-speed-0: #1c5cab;
+	--heat-speed-1: #6189be;
+	--heat-speed-2: #a1b5cd;
+	--heat-speed-3: #e3e1da;
+	--heat-speed-4: #d2ac9b;
+	--heat-speed-5: #bd785d;
+	--heat-speed-6: #a3411a;
+	--heat-errors-0: #e3e1da;
+	--heat-errors-1: #deada4;
+	--heat-errors-2: #d3786f;
+	--heat-errors-3: #c23b3b;
+	--heat-speed-0-ink: #ffffff;
+	--heat-speed-1-ink: #ffffff;
+	--heat-speed-2-ink: #1a1917;
+	--heat-speed-3-ink: #1a1917;
+	--heat-speed-4-ink: #1a1917;
+	--heat-speed-5-ink: #ffffff;
+	--heat-speed-6-ink: #ffffff;
+	--heat-errors-0-ink: #1a1917;
+	--heat-errors-1-ink: #1a1917;
+	--heat-errors-2-ink: #ffffff;
+	--heat-errors-3-ink: #ffffff;
+	--hairline: rgba(38, 36, 31, 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--heat-speed-0: #3987e5;
+		--heat-speed-1: #3e6daa;
+		--heat-speed-2: #3e5473;
+		--heat-speed-3: #3a3a3e;
+		--heat-speed-4: #704a3f;
+		--heat-speed-5: #a7573a;
+		--heat-speed-6: #e0612b;
+		--heat-errors-0: #3a3a3e;
+		--heat-errors-1: #724b4c;
+		--heat-errors-2: #ab5a5a;
+		--heat-errors-3: #e66767;
+		--heat-speed-2-ink: #ffffff;
+		--heat-speed-3-ink: #ffffff;
+		--heat-speed-4-ink: #ffffff;
+		--heat-errors-0-ink: #ffffff;
+		--heat-errors-1-ink: #ffffff;
+		--hairline: rgba(255, 255, 255, 0.12);
+	}
 }
 
 body {

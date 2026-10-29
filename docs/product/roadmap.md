@@ -12,7 +12,7 @@ See the [PRD](prd.md) for feature definitions.
 
 **Goal:** Prove that people want a diagnosis of their typing.
 
-- [ ] Standalone Keyboard X-Ray test (no accounts)
+- [x] Standalone Keyboard X-Ray test (no accounts)
 - [ ] Shareable X-Ray result image
 - [ ] Email signup form
 - [ ] One free public-domain book, split into chapters

@@ -31,7 +31,7 @@ The app is **local-first** ([ADR 0001](../adr/0001-local-first-architecture.md))
 │  SvelteKit UI  ──▶  Typing Engine (pure TS)              │
 │       │                   │ keystroke events             │
 │       │                   ▼                              │
-│       │            Web Worker: X-Ray analysis,           │
+│       │            X-Ray analysis,                       │
 │       │            prescription engine                   │
 │       ▼                   │                              │
 │  IndexedDB (Dexie): sessions, stats, keystroke logs      │
@@ -44,19 +44,19 @@ The app is **local-first** ([ADR 0001](../adr/0001-local-first-architecture.md))
 
 ## 3. Stack
 
-| Layer              | Choice                                       | Reason                                                                                                                                        |
-| ------------------ | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend           | SvelteKit + Svelte 5 + TypeScript + Tailwind | Svelte 5 updates only the characters that change on each keystroke, with low runtime overhead ([ADR 0002](../adr/0002-sveltekit-frontend.md)) |
-| Typing engine      | Framework-agnostic TypeScript module         | Testable on its own; reusable in a future extension or desktop app                                                                            |
-| Background compute | Web Worker                                   | Analysis never blocks the typing surface                                                                                                      |
-| Local storage      | IndexedDB via Dexie                          | Saves instantly, works offline, needs no account                                                                                              |
-| Backend            | Supabase + SvelteKit server routes           | Provides auth, Postgres, storage, and row-level security without a custom server ([ADR 0003](../adr/0003-supabase-backend.md))                |
-| Database           | Postgres                                     | Holds users, sessions, aggregated stats, progress, and the content catalog                                                                    |
-| Raw logs           | Compressed session files in Supabase Storage | Keeps the database small while preserving the full dataset                                                                                    |
-| Content            | Chapter JSON on Cloudflare R2                | Downloads are free, and content loads from the CDN                                                                                            |
-| Hosting            | Cloudflare Pages + Supabase Cloud            | Global edge network; about $0/month while validating, $25–50/month at early traction                                                          |
-| Testing            | Vitest + Playwright                          | Engine tests replay recorded keystrokes; end-to-end tests cover cross-browser input                                                           |
-| Observability      | PostHog + Sentry                             | Product analytics, feature flags, and error tracking                                                                                          |
+| Layer         | Choice                                       | Reason                                                                                                                                                                |
+| ------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend      | SvelteKit + Svelte 5 + TypeScript + Tailwind | Svelte 5 updates only the characters that change on each keystroke, with low runtime overhead ([ADR 0002](../adr/0002-sveltekit-frontend.md))                         |
+| Typing engine | Framework-agnostic TypeScript module         | Testable on its own; reusable in a future extension or desktop app                                                                                                    |
+| Analysis      | Main thread, after the test ends             | Runs once on a few hundred keystrokes in well under a millisecond, so a Web Worker would add complexity without benefit. Revisit if analysis ever runs during typing. |
+| Local storage | IndexedDB via Dexie                          | Saves instantly, works offline, needs no account                                                                                                                      |
+| Backend       | Supabase + SvelteKit server routes           | Provides auth, Postgres, storage, and row-level security without a custom server ([ADR 0003](../adr/0003-supabase-backend.md))                                        |
+| Database      | Postgres                                     | Holds users, sessions, aggregated stats, progress, and the content catalog                                                                                            |
+| Raw logs      | Compressed session files in Supabase Storage | Keeps the database small while preserving the full dataset                                                                                                            |
+| Content       | Chapter JSON on Cloudflare R2                | Downloads are free, and content loads from the CDN                                                                                                                    |
+| Hosting       | Cloudflare Pages + Supabase Cloud            | Global edge network; about $0/month while validating, $25–50/month at early traction                                                                                  |
+| Testing       | Vitest + Playwright                          | Engine tests replay recorded keystrokes; end-to-end tests cover cross-browser input                                                                                   |
+| Observability | PostHog + Sentry                             | Product analytics, feature flags, and error tracking                                                                                                                  |
 
 ## 4. Typing engine
 

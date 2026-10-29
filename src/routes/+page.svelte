@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { LAYOUTS, randomWords, seededRandom, type LayoutId } from '#lib/engine/index.ts';
+	import { analyze, LAYOUTS, randomWords, seededRandom, type LayoutId } from '#lib/engine/index.ts';
 	import { loadLayout, saveLayout } from '#lib/preferences.ts';
-	import ResultSummary from '#lib/typing/ResultSummary.svelte';
 	import TypingSurface from '#lib/typing/TypingSurface.svelte';
 	import { TypingTest } from '#lib/typing/test.svelte.ts';
+	import XRayReport from '#lib/xray/XRayReport.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -15,6 +15,11 @@
 	const test = new TypingTest({ makeText: () => randomWords(250, random).join(' ') });
 
 	let layout = $state<LayoutId>('qwerty');
+
+	// Recomputed when the layout changes, so key labels and fingers follow the selector.
+	const xray = $derived(
+		test.phase === 'finished' && test.stats ? analyze(test.log, LAYOUTS[layout], test.stats) : null
+	);
 
 	onMount(() => (layout = loadLayout()));
 	onDestroy(() => test.destroy());
@@ -55,9 +60,18 @@
 		</label>
 	</header>
 
-	<main class="flex flex-1 flex-col justify-center gap-6 pb-24">
+	<main
+		class="flex flex-1 flex-col gap-6 pb-24"
+		class:justify-center={test.phase !== 'finished'}
+		class:pt-6={test.phase === 'finished'}
+	>
 		{#if test.phase === 'finished' && test.stats}
-			<ResultSummary stats={test.stats} onrestart={() => test.restart()} />
+			<XRayReport
+				{xray}
+				stats={test.stats}
+				layout={LAYOUTS[layout]}
+				onrestart={() => test.restart()}
+			/>
 		{:else}
 			<p
 				class="font-mono text-2xl tabular-nums transition-colors"

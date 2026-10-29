@@ -18,3 +18,22 @@ export function typeInto(
 	}
 	return stamp - intervalMs;
 }
+
+/**
+ * Like `typeInto`, but `gapMs` decides the delay before each keystroke from the
+ * previous and next input characters.
+ */
+export function typeTimed(
+	session: TypingSession,
+	input: string,
+	gapMs: (prev: string, next: string) => number
+): void {
+	let stamp = 1000;
+	let prev = '';
+	for (const char of input) {
+		if (prev) stamp += gapMs(prev, char);
+		if (char === '\b') session.backspace('Backspace', stamp);
+		else session.type(char, '', stamp);
+		prev = char;
+	}
+}
