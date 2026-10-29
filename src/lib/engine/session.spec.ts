@@ -63,6 +63,14 @@ describe('TypingSession', () => {
 		expect(session.states.every((s) => s === 'correct')).toBe(true);
 	});
 
+	it('indexes by character, not UTF-16 unit, so emoji take one position', () => {
+		const session = new TypingSession('a😀b');
+		typeInto(session, 'a😀b');
+
+		expect(session.states).toEqual(['correct', 'correct', 'correct']);
+		expect(session.finished).toBe(true);
+	});
+
 	it('reports elapsed time from the first keystroke', () => {
 		const session = new TypingSession('ab');
 		expect(session.elapsedAt(500)).toBe(0);

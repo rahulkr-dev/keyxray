@@ -19,6 +19,8 @@ export interface KeystrokeEvent {
  */
 export class TypingSession {
 	readonly text: string;
+	/** `text` split into characters (code points), which is what the indices refer to. */
+	readonly chars: readonly string[];
 	readonly log: KeystrokeEvent[] = [];
 	readonly #states: CharState[];
 	readonly #everWrong: boolean[];
@@ -27,8 +29,9 @@ export class TypingSession {
 
 	constructor(text: string) {
 		this.text = text;
-		this.#states = Array.from(text, () => 'pending');
-		this.#everWrong = Array.from(text, () => false);
+		this.chars = Array.from(text);
+		this.#states = this.chars.map(() => 'pending');
+		this.#everWrong = this.chars.map(() => false);
 	}
 
 	get cursor(): number {
@@ -40,7 +43,7 @@ export class TypingSession {
 	}
 
 	get finished(): boolean {
-		return this.#cursor >= this.text.length;
+		return this.#cursor >= this.chars.length;
 	}
 
 	get states(): readonly CharState[] {
@@ -61,7 +64,7 @@ export class TypingSession {
 		this.#startStamp ??= stamp;
 
 		const index = this.#cursor;
-		const expected = this.text[index];
+		const expected = this.chars[index];
 		const correct = key === expected;
 
 		if (correct) {
@@ -86,7 +89,7 @@ export class TypingSession {
 			t: stamp - this.#startStamp,
 			code,
 			key: 'Backspace',
-			expected: this.text[index],
+			expected: this.chars[index],
 			index,
 			kind: 'backspace'
 		});
