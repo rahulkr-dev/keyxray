@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { KEY_ROWS, type KeyStat, type Layout } from '#lib/engine/index.ts';
+	import type { KeyStat, Layout } from '#lib/engine/index.ts';
+	import { KEYBOARD_ROWS, KEYBOARD_UNITS } from './keyboard.ts';
 	import {
 		ERROR_LEGEND,
 		SPEED_LEGEND,
@@ -12,32 +13,16 @@
 	let {
 		keys,
 		layout,
+		layoutDetected,
 		baselineMs
-	}: { keys: readonly KeyStat[]; layout: Layout; baselineMs: number } = $props();
+	}: {
+		keys: readonly KeyStat[];
+		layout: Layout;
+		layoutDetected: boolean;
+		baselineMs: number;
+	} = $props();
 
 	type View = 'speed' | 'errors';
-	interface KeySlot {
-		code?: string;
-		/** Width in key units. */
-		w: number;
-		/** Empty space rather than a key outline. */
-		gap?: boolean;
-	}
-
-	const unit = (codes: readonly string[]): KeySlot[] => codes.map((code) => ({ code, w: 1 }));
-
-	// ANSI geometry; keys without a code (Tab, Shift…) are drawn as outlines for context.
-	const ROWS: readonly (readonly KeySlot[])[] = [
-		[...unit(KEY_ROWS[0]), { w: 2 }],
-		[{ w: 1.5 }, ...unit(KEY_ROWS[1].slice(0, -1)), { code: 'Backslash', w: 1.5 }],
-		[{ w: 1.75 }, ...unit(KEY_ROWS[2]), { w: 2.25 }],
-		[{ w: 2.25 }, ...unit(KEY_ROWS[3]), { w: 2.75 }],
-		[
-			{ w: 3.75, gap: true },
-			{ code: 'Space', w: 6.25 }
-		]
-	];
-
 	let view = $state<View>('speed');
 	let active = $state<{ stat: KeyStat; label: string; x: number; y: number } | null>(null);
 	let width = $state(0);
@@ -96,8 +81,14 @@
 		</div>
 	</div>
 
-	<div class="keyboard" bind:clientWidth={width} role="group" aria-label="Keyboard heatmap">
-		{#each ROWS as row, r (r)}
+	<div
+		class="keyboard"
+		style:--units={KEYBOARD_UNITS}
+		bind:clientWidth={width}
+		role="group"
+		aria-label="Keyboard heatmap"
+	>
+		{#each KEYBOARD_ROWS as row, r (r)}
 			<div class="row">
 				{#each row as slot, s (s)}
 					{@const stat = slot.code ? byCode.get(slot.code) : undefined}
@@ -168,6 +159,12 @@
 		</li>
 	</ul>
 
+	<p class="text-xs text-muted">
+		{layout.name} layout{layoutDetected
+			? ', detected from your typing.'
+			: '. Change it at the top of the page if that’s not your keyboard.'}
+	</p>
+
 	<details class="text-sm">
 		<summary class="cursor-pointer text-subtle hover:text-ink">Show as a table</summary>
 		<div class="mt-3 max-h-80 overflow-auto rounded-md border border-(--hairline)">
@@ -214,8 +211,8 @@
 	}
 
 	.slot {
-		flex: 0 0 calc(var(--w) * 100% / 15);
-		height: calc(100cqw / 15);
+		flex: 0 0 calc(var(--w) * 100% / var(--units));
+		height: calc(100cqw / var(--units));
 		padding: 2px;
 	}
 
@@ -227,7 +224,7 @@
 		justify-content: center;
 		border-radius: 6px;
 		font-family: var(--font-mono);
-		font-size: max(10px, calc(100cqw / 15 * 0.36));
+		font-size: max(10px, calc(100cqw / var(--units) * 0.36));
 		box-shadow: inset 0 0 0 1px var(--hairline);
 		transition: filter 100ms;
 	}

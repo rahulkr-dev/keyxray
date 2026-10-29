@@ -184,3 +184,28 @@ export function fingerForChar(char: string, layout: Layout): Finger | undefined 
 	const position = layout.positionOf(char);
 	return position && fingerForCode(position.code);
 }
+
+/** Share of keystrokes a layout must explain before we trust the detection. */
+const DETECTION_THRESHOLD = 0.95;
+/** Fewer physical-key observations than this is too little evidence. */
+const DETECTION_MIN_SAMPLES = 30;
+
+/**
+ * Works out which layout the typist's computer is set to, from the physical key
+ * (`code`) and the character it produced (`key`) of each keystroke. Returns `null`
+ * when there is too little evidence or no supported layout fits, e.g. AZERTY.
+ */
+export function detectLayout(events: readonly { code: string; key: string }[]): Layout | null {
+	const observed = events.filter(
+		(e) => e.code && e.code !== 'Space' && [...e.key].length === 1 && e.key !== ' '
+	);
+	if (observed.length < DETECTION_MIN_SAMPLES) return null;
+
+	const scored = Object.values(LAYOUTS).map((layout) => ({
+		layout,
+		share:
+			observed.filter((e) => layout.positionOf(e.key)?.code === e.code).length / observed.length
+	}));
+	const best = scored.reduce((a, b) => (b.share > a.share ? b : a));
+	return best.share >= DETECTION_THRESHOLD ? best.layout : null;
+}

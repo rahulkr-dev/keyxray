@@ -1,10 +1,12 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import {
 		HESITATION_FACTOR,
 		type Layout,
 		type SessionStats,
 		type XRay
 	} from '#lib/engine/index.ts';
+	import ShareDialog from '#lib/share/ShareDialog.svelte';
 	import FingerChart from './FingerChart.svelte';
 	import KeyboardHeatmap from './KeyboardHeatmap.svelte';
 	import RichText from './RichText.svelte';
@@ -14,8 +16,21 @@
 		xray,
 		stats,
 		layout,
+		layoutDetected,
 		onrestart
-	}: { xray: XRay | null; stats: SessionStats; layout: Layout; onrestart: () => void } = $props();
+	}: {
+		xray: XRay | null;
+		stats: SessionStats;
+		layout: Layout;
+		layoutDetected: boolean;
+		onrestart: () => void;
+	} = $props();
+
+	let heading = $state<HTMLHeadingElement>();
+
+	// Land focus on the finding: screen readers announce it, and Tab continues to the
+	// actions below rather than jumping back to the layout selector in the page header.
+	onMount(() => heading?.focus({ preventScroll: true }));
 
 	/** Lots of typing but mostly wrong usually means Caps Lock or a mismatched keyboard layout. */
 	const mismatched = $derived(!xray && stats.charKeystrokes >= 40 && stats.accuracy < 0.5);
@@ -47,12 +62,20 @@
 	<header class="flex max-w-2xl flex-col gap-3">
 		<p class="text-xs font-semibold tracking-widest text-accent uppercase">Your Keyboard X-Ray</p>
 		{#if xray}
-			<h1 class="text-2xl leading-snug font-semibold text-balance sm:text-3xl">
+			<h1
+				bind:this={heading}
+				tabindex="-1"
+				class="text-2xl leading-snug font-semibold text-balance outline-none sm:text-3xl"
+			>
 				<RichText parts={xray.insight.title} />
 			</h1>
 			<p class="leading-relaxed text-subtle"><RichText parts={xray.insight.detail} /></p>
 		{:else if mismatched}
-			<h1 class="text-2xl leading-snug font-semibold text-balance sm:text-3xl">
+			<h1
+				bind:this={heading}
+				tabindex="-1"
+				class="text-2xl leading-snug font-semibold text-balance outline-none sm:text-3xl"
+			>
 				Most of your keystrokes didn't match the text
 			</h1>
 			<p class="leading-relaxed text-subtle">
@@ -60,7 +83,11 @@
 				are pressing, then take the test again.
 			</p>
 		{:else}
-			<h1 class="text-2xl leading-snug font-semibold text-balance sm:text-3xl">
+			<h1
+				bind:this={heading}
+				tabindex="-1"
+				class="text-2xl leading-snug font-semibold text-balance outline-none sm:text-3xl"
+			>
 				Keep typing a little longer for your X-Ray
 			</h1>
 			<p class="leading-relaxed text-subtle">
@@ -68,6 +95,17 @@
 				basic results.
 			</p>
 		{/if}
+		<div class="mt-2 flex flex-wrap gap-2">
+			{#if xray}
+				<ShareDialog {xray} {stats} {layout} />
+			{/if}
+			<button
+				class="rounded-md bg-surface px-4 py-2 text-sm font-medium transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+				onclick={onrestart}
+			>
+				Take another test
+			</button>
+		</div>
 	</header>
 
 	<dl class="tiles">
@@ -81,7 +119,7 @@
 	</dl>
 
 	{#if xray}
-		<KeyboardHeatmap keys={xray.keys} {layout} baselineMs={xray.baselineMs} />
+		<KeyboardHeatmap keys={xray.keys} {layout} {layoutDetected} baselineMs={xray.baselineMs} />
 
 		<div class="grid gap-12 md:grid-cols-2">
 			<SlowPairs pairs={xray.pairs} baselineMs={xray.baselineMs} />
@@ -118,7 +156,7 @@
 		>
 			Take another test
 		</button>
-		<p class="text-xs text-muted">or press <kbd class="font-mono">tab</kbd></p>
+		<p class="text-xs text-muted">or press <kbd class="font-mono">enter</kbd></p>
 	</footer>
 </article>
 

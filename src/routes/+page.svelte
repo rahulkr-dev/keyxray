@@ -1,6 +1,14 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
-	import { analyze, LAYOUTS, randomWords, seededRandom, type LayoutId } from '#lib/engine/index.ts';
+	import { onDestroy, onMount, untrack } from 'svelte';
+	import {
+		analyze,
+		detectLayout,
+		LAYOUTS,
+		randomWords,
+		seededRandom,
+		type LayoutId
+	} from '#lib/engine/index.ts';
+	import { BRAND_NAME } from '#lib/brand.ts';
 	import { loadLayout, saveLayout } from '#lib/preferences.ts';
 	import TypingSurface from '#lib/typing/TypingSurface.svelte';
 	import { TypingTest } from '#lib/typing/test.svelte.ts';
@@ -15,6 +23,19 @@
 	const test = new TypingTest({ makeText: () => randomWords(250, random).join(' ') });
 
 	let layout = $state<LayoutId>('qwerty');
+	let layoutDetected = $state(false);
+
+	// The keystrokes reveal the computer's real layout (physical key + character typed),
+	// which beats a selector the typist may never touch or may change by accident.
+	$effect(() => {
+		if (test.phase !== 'finished') return;
+		const detected = detectLayout(test.log);
+		layoutDetected = detected !== null;
+		if (detected && detected.id !== untrack(() => layout)) {
+			layout = detected.id;
+			saveLayout(layout);
+		}
+	});
 
 	// Recomputed when the layout changes, so key labels and fingers follow the selector.
 	const xray = $derived(
@@ -24,8 +45,12 @@
 	onMount(() => (layout = loadLayout()));
 	onDestroy(() => test.destroy());
 
+	// On the results page Tab must move between controls, so Enter starts a new test,
+	// but only when no control has focus, so it never hijacks a focused button.
 	function onwindowkeydown(e: KeyboardEvent) {
-		if (test.phase === 'finished' && e.key === 'Tab') {
+		const focused = document.activeElement;
+		const onControl = focused?.closest('button, a[href], input, select, textarea, summary');
+		if (test.phase === 'finished' && e.key === 'Enter' && !onControl) {
 			e.preventDefault();
 			test.restart();
 		}
@@ -33,7 +58,7 @@
 </script>
 
 <svelte:head>
-	<title>Cadence: find out why your typing is stuck</title>
+	<title>{BRAND_NAME}: find out why your typing is stuck</title>
 	<meta
 		name="description"
 		content="A 60-second typing test that shows which keys, letter pairs and fingers are slowing you down."
@@ -44,7 +69,7 @@
 
 <div class="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 sm:px-8">
 	<header class="flex items-center justify-between py-6">
-		<span class="font-mono text-lg font-semibold tracking-tight">cadence</span>
+		<span class="font-mono text-lg font-semibold tracking-tight lowercase">{BRAND_NAME}</span>
 
 		<label class="flex items-center gap-2 text-sm text-subtle">
 			Layout
@@ -70,6 +95,7 @@
 				{xray}
 				stats={test.stats}
 				layout={LAYOUTS[layout]}
+				{layoutDetected}
 				onrestart={() => test.restart()}
 			/>
 		{:else}

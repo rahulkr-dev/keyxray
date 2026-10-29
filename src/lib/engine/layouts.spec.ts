@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { fingerForChar, fingerForCode, KEY_ROWS, LAYOUTS } from './layouts';
+import {
+	detectLayout,
+	fingerForChar,
+	fingerForCode,
+	KEY_ROWS,
+	LAYOUTS,
+	type Layout
+} from './layouts';
 
 const PRINTABLE_ASCII = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i));
 
@@ -36,5 +43,35 @@ describe('layouts', () => {
 
 	it('returns undefined for characters a layout cannot type', () => {
 		expect(fingerForChar('é', LAYOUTS.qwerty)).toBeUndefined();
+	});
+});
+
+describe('detectLayout', () => {
+	/** Simulates typing `text` on a computer set to `layout`. */
+	const typedOn = (layout: Layout, text: string) =>
+		[...text].map((key) => ({ key, code: layout.positionOf(key)?.code ?? '' }));
+	const SAMPLE = 'the quick brown fox jumps over the lazy dog and keeps running';
+
+	it.each(Object.values(LAYOUTS))('recognises $name from its keystrokes', (layout) => {
+		expect(detectLayout(typedOn(layout, SAMPLE))?.id).toBe(layout.id);
+	});
+
+	it('returns null with too few keystrokes', () => {
+		expect(detectLayout(typedOn(LAYOUTS.colemak, 'hello'))).toBeNull();
+	});
+
+	it('returns null when no supported layout fits, such as AZERTY', () => {
+		// On AZERTY the physical Q key types "a" and the physical A key types "q".
+		const azerty = typedOn(LAYOUTS.qwerty, SAMPLE).map((e) =>
+			e.key === 'a' ? { ...e, code: 'KeyQ' } : e.key === 'q' ? { ...e, code: 'KeyA' } : e
+		);
+
+		expect(detectLayout(azerty)).toBeNull();
+	});
+
+	it('ignores IME-composed characters, which have no physical key', () => {
+		const events = [...typedOn(LAYOUTS.dvorak, SAMPLE), { key: 'é', code: '' }];
+
+		expect(detectLayout(events)?.id).toBe('dvorak');
 	});
 });
