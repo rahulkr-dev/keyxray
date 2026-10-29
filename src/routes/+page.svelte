@@ -8,6 +8,7 @@
 		seededRandom,
 		type LayoutId
 	} from '#lib/engine/index.ts';
+	import { track } from '#lib/analytics/index.ts';
 	import { BRAND_NAME } from '#lib/brand.ts';
 	import { loadLayout, saveLayout } from '#lib/preferences.ts';
 	import TypingSurface from '#lib/typing/TypingSurface.svelte';
@@ -25,16 +26,31 @@
 	let layout = $state<LayoutId>('qwerty');
 	let layoutDetected = $state(false);
 
-	// The keystrokes reveal the computer's real layout (physical key + character typed),
-	// which beats a selector the typist may never touch or may change by accident.
 	$effect(() => {
-		if (test.phase !== 'finished') return;
-		const detected = detectLayout(test.log);
-		layoutDetected = detected !== null;
-		if (detected && detected.id !== untrack(() => layout)) {
-			layout = detected.id;
-			saveLayout(layout);
-		}
+		const phase = test.phase;
+		untrack(() => {
+			if (phase === 'running') track('test_started', { layout });
+			if (phase !== 'finished' || !test.stats) return;
+
+			// The keystrokes reveal the computer's real layout (physical key + character typed),
+			// which beats a selector the typist may never touch or may change by accident.
+			const detected = detectLayout(test.log);
+			layoutDetected = detected !== null;
+			if (detected && detected.id !== layout) {
+				layout = detected.id;
+				saveLayout(layout);
+			}
+
+			const result = analyze(test.log, LAYOUTS[layout], test.stats);
+			track('test_completed', {
+				wpm: Math.round(test.stats.wpm),
+				accuracy: Math.round(test.stats.accuracy * 1000) / 1000,
+				has_xray: result !== null,
+				insight: result?.insight.kind ?? null,
+				layout,
+				layout_detected: layoutDetected
+			});
+		});
 	});
 
 	// Recomputed when the layout changes, so key labels and fingers follow the selector.

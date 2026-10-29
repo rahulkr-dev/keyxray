@@ -1,11 +1,12 @@
 # Documentation
 
-| Document                                     | Question it answers                        | Status  |
-| -------------------------------------------- | ------------------------------------------ | ------- |
-| [Product Requirements (PRD)](product/prd.md) | What are we building, for whom, and why?   | Draft   |
-| [Roadmap](product/roadmap.md)                | What ships when, and how do we measure it? | Draft   |
-| [Tech Design](engineering/tech-design.md)    | How will we build it?                      | Draft   |
-| [Architecture Decision Records](adr/)        | Why did we choose X over Y?                | Ongoing |
+| Document                                              | Question it answers                        | Status  |
+| ----------------------------------------------------- | ------------------------------------------ | ------- |
+| [Product Requirements (PRD)](product/prd.md)          | What are we building, for whom, and why?   | Draft   |
+| [Roadmap](product/roadmap.md)                         | What ships when, and how do we measure it? | Draft   |
+| [Tech Design](engineering/tech-design.md)             | How will we build it?                      | Draft   |
+| [Setup: sign-ups and analytics](engineering/setup.md) | How do we switch on Supabase and PostHog?  | Draft   |
+| [Architecture Decision Records](adr/)                 | Why did we choose X over Y?                | Ongoing |
 
 ## Conventions
 

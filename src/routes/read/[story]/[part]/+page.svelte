@@ -19,6 +19,7 @@
 			story={data.story}
 			part={data.part}
 			ref={data.ref}
+			bookPart={data.bookPart}
 			next={data.next}
 			nextStoryTitle={data.nextStoryTitle}
 			nextPreview={data.nextPreview}

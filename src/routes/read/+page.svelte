@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { track } from '#lib/analytics/index.ts';
 	import { BRAND_NAME } from '#lib/brand.ts';
+	import WaitlistForm from '#lib/WaitlistForm.svelte';
 	import { resolve } from '$app/paths';
 	import { continueFrom, type PartRef, type StorySummary } from '#lib/library/books.ts';
 	import { loadProgress, type ReadingProgress } from '#lib/library/progress.ts';
@@ -10,7 +12,10 @@
 	const book = $derived(data.book);
 
 	let progress = $state<ReadingProgress>({ completed: [], lastCompleted: null });
-	onMount(() => (progress = loadProgress(book.slug)));
+	onMount(() => {
+		progress = loadProgress(book.slug);
+		track('book_viewed', { parts_completed: progress.completed.length });
+	});
 
 	const next = $derived(continueFrom(book, progress.lastCompleted));
 	const nextStory = $derived(book.stories.find((s) => s.slug === next?.story));
@@ -90,6 +95,15 @@
 				</li>
 			{/each}
 		</ol>
+	</section>
+
+	<section class="flex max-w-2xl flex-col gap-3 rounded-xl bg-surface p-5 sm:p-6">
+		<h2 class="text-lg font-semibold">Want practice built around your mistakes?</h2>
+		<p class="text-sm leading-relaxed text-subtle">
+			We’re building a five-minute daily plan from your own typing: the keys and letter pairs that
+			slow you down, woven into passages like these. Leave your email to hear when it’s ready.
+		</p>
+		<WaitlistForm source="read" />
 	</section>
 
 	<p class="max-w-2xl text-xs leading-relaxed text-muted">{book.note}</p>

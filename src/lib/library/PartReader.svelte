@@ -2,6 +2,7 @@
 	import { onDestroy, tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { track } from '#lib/analytics/index.ts';
 	import TypingSurface from '#lib/typing/TypingSurface.svelte';
 	import { TypingTest } from '#lib/typing/test.svelte.ts';
 	import { typingText, type Book, type Part, type PartRef, type StorySummary } from './books.ts';
@@ -12,6 +13,7 @@
 		story,
 		part,
 		ref,
+		bookPart,
 		next,
 		nextStoryTitle,
 		nextPreview
@@ -20,6 +22,7 @@
 		story: StorySummary;
 		part: Part;
 		ref: PartRef;
+		bookPart: number;
 		next: PartRef | null;
 		nextStoryTitle: string | null;
 		nextPreview: string | null;
@@ -41,8 +44,15 @@
 	);
 
 	$effect(() => {
-		if (test.phase !== 'finished') return;
+		const position = { story: ref.story, part: ref.part, book_part: bookPart };
+		if (test.phase === 'running') track('part_started', position);
+		if (test.phase !== 'finished' || !test.stats) return;
 		markCompleted(book.slug, ref);
+		track('part_completed', {
+			...position,
+			wpm: Math.round(test.stats.wpm),
+			accuracy: Math.round(test.stats.accuracy * 1000) / 1000
+		});
 		tick().then(() => {
 			summary?.focus({ preventScroll: true });
 			summary?.scrollIntoView({ block: 'center', behavior: 'smooth' });

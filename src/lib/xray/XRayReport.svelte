@@ -8,6 +8,7 @@
 		type XRay
 	} from '#lib/engine/index.ts';
 	import ShareDialog from '#lib/share/ShareDialog.svelte';
+	import WaitlistForm from '#lib/WaitlistForm.svelte';
 	import FingerChart from './FingerChart.svelte';
 	import KeyboardHeatmap from './KeyboardHeatmap.svelte';
 	import RichText from './RichText.svelte';
@@ -155,6 +156,17 @@
 			{:else}
 				<p class="text-sm text-subtle">No noticeable pauses. You kept moving the whole way.</p>
 			{/if}
+		</section>
+	{/if}
+
+	{#if xray}
+		<section class="flex flex-col gap-3 rounded-xl bg-surface p-5 sm:p-6">
+			<h2 class="text-lg font-semibold">Fix these weak spots, five minutes a day</h2>
+			<p class="max-w-2xl text-sm leading-relaxed text-subtle">
+				We’re building a daily plan that drills exactly the keys, letter pairs and fingers in your
+				X-Ray, with real words and passages. Leave your email and we’ll tell you when it’s ready.
+			</p>
+			<div class="max-w-lg"><WaitlistForm source="xray" /></div>
 		</section>
 	{/if}
 

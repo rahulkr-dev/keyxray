@@ -42,5 +42,8 @@
 	"imports": {
 		"#lib": "./src/lib/index.js",
 		"#lib/*": "./src/lib/*"
+	},
+	"dependencies": {
+		"posthog-js": "^1.442.1"
 	}
 }

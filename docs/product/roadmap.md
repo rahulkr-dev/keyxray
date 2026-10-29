@@ -14,7 +14,7 @@ See the [PRD](prd.md) for feature definitions.
 
 - [x] Standalone Keyboard X-Ray test (no accounts)
 - [x] Shareable X-Ray result image
-- [ ] Email signup form
+- [x] Email signup form
 - [x] One free public-domain book, split into chapters
 - [ ] Launch posts on r/typing, r/Colemak, Hacker News, and developer Discords
 

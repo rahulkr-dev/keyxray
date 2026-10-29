@@ -39,9 +39,12 @@ export const load: PageLoad = async ({ params, fetch }) => {
 					.replace(/[.,;:!?]+$/, '')
 			: null;
 
+	const storiesBefore = book.stories.slice(0, summary.number - 1);
 	return {
 		book,
 		story: summary,
+		/** Position across the whole book, 1-based: how far into the book this part is. */
+		bookPart: storiesBefore.reduce((sum, s) => sum + s.parts, 0) + number,
 		part: story.parts[number - 1],
 		ref,
 		next,

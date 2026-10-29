@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Layout, SessionStats, XRay } from '#lib/engine/index.ts';
+	import { track } from '#lib/analytics/index.ts';
 	import { BRAND_NAME } from '#lib/brand.ts';
 	import { copyImage, downloadBlob, shareFile, shareSupport } from './actions.ts';
 	import { IMAGE_HEIGHT, IMAGE_WIDTH, renderShareImage } from './image.ts';
@@ -22,6 +23,7 @@
 		status = '';
 		failed = false;
 		dialog.showModal();
+		track('xray_share_opened', { insight: xray.insight.kind });
 		try {
 			const blob = await renderShareImage({
 				xray,
@@ -48,6 +50,7 @@
 		if (!file) return;
 		downloadBlob(file, FILENAME);
 		status = 'Image saved.';
+		track('xray_shared', { method: 'download' });
 	}
 
 	async function copy() {
@@ -55,6 +58,7 @@
 		try {
 			await copyImage(file);
 			status = 'Image copied. Paste it into your post.';
+			track('xray_shared', { method: 'copy' });
 		} catch {
 			status = 'Your browser blocked copying. Use Save image instead.';
 		}
@@ -64,7 +68,10 @@
 		if (!file) return;
 		const text = `My Keyboard X-Ray: ${headline}. Take the 60-second test at ${location.origin}`;
 		try {
-			if (await shareFile(file, text)) status = 'Shared.';
+			if (await shareFile(file, text)) {
+				status = 'Shared.';
+				track('xray_shared', { method: 'share' });
+			}
 		} catch {
 			status = 'Sharing didn’t work here. Use Save image instead.';
 		}
