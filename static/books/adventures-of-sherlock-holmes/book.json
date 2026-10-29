@@ -1,0 +1,93 @@
+{
+	"slug": "adventures-of-sherlock-holmes",
+	"title": "The Adventures of Sherlock Holmes",
+	"author": "Arthur Conan Doyle",
+	"year": 1892,
+	"note": "Public domain text, adapted for typing on a standard keyboard: straight quotes, dashes typed as --, amounts in pounds spelled out, and accents removed.",
+	"stories": [
+		{
+			"number": 1,
+			"slug": "a-scandal-in-bohemia",
+			"title": "A Scandal in Bohemia",
+			"parts": 32,
+			"words": 8518
+		},
+		{
+			"number": 2,
+			"slug": "the-red-headed-league",
+			"title": "The Red-Headed League",
+			"parts": 34,
+			"words": 9104
+		},
+		{
+			"number": 3,
+			"slug": "a-case-of-identity",
+			"title": "A Case of Identity",
+			"parts": 25,
+			"words": 6976
+		},
+		{
+			"number": 4,
+			"slug": "the-boscombe-valley-mystery",
+			"title": "The Boscombe Valley Mystery",
+			"parts": 35,
+			"words": 9615
+		},
+		{
+			"number": 5,
+			"slug": "the-five-orange-pips",
+			"title": "The Five Orange Pips",
+			"parts": 27,
+			"words": 7314
+		},
+		{
+			"number": 6,
+			"slug": "the-man-with-the-twisted-lip",
+			"title": "The Man with the Twisted Lip",
+			"parts": 33,
+			"words": 9199
+		},
+		{
+			"number": 7,
+			"slug": "the-adventure-of-the-blue-carbuncle",
+			"title": "The Adventure of the Blue Carbuncle",
+			"parts": 28,
+			"words": 7808
+		},
+		{
+			"number": 8,
+			"slug": "the-adventure-of-the-speckled-band",
+			"title": "The Adventure of the Speckled Band",
+			"parts": 35,
+			"words": 9805
+		},
+		{
+			"number": 9,
+			"slug": "the-adventure-of-the-engineers-thumb",
+			"title": "The Adventure of the Engineer's Thumb",
+			"parts": 31,
+			"words": 8283
+		},
+		{
+			"number": 10,
+			"slug": "the-adventure-of-the-noble-bachelor",
+			"title": "The Adventure of the Noble Bachelor",
+			"parts": 30,
+			"words": 8102
+		},
+		{
+			"number": 11,
+			"slug": "the-adventure-of-the-beryl-coronet",
+			"title": "The Adventure of the Beryl Coronet",
+			"parts": 36,
+			"words": 9679
+		},
+		{
+			"number": 12,
+			"slug": "the-adventure-of-the-copper-beeches",
+			"title": "The Adventure of the Copper Beeches",
+			"parts": 36,
+			"words": 9944
+		}
+	]
+}

@@ -104,4 +104,21 @@ describe('TypingTest', () => {
 		vi.advanceTimersByTime(5000);
 		expect(test.remainingMs).toBe(1000);
 	});
+
+	it('runs untimed when there is no duration, ending only with the text', () => {
+		const test = new TypingTest({ durationMs: null, makeText: () => 'hi there', now: () => clock });
+		typeInto(test, 'hi th');
+		clock += 120_000;
+		vi.advanceTimersByTime(120_000);
+
+		expect(test.phase).toBe('running');
+		expect(test.elapsedMs).toBe(clock - 0);
+
+		test.type('e', '', clock);
+		test.type('r', '', clock);
+		test.type('e', '', clock);
+
+		expect(test.phase).toBe('finished');
+		expect(test.stats?.durationMs).toBe(clock);
+	});
 });

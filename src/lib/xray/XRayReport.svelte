@@ -3,6 +3,7 @@
 	import {
 		HESITATION_FACTOR,
 		type Layout,
+		type LayoutId,
 		type SessionStats,
 		type XRay
 	} from '#lib/engine/index.ts';
@@ -17,12 +18,14 @@
 		stats,
 		layout,
 		layoutDetected,
+		onlayoutchange,
 		onrestart
 	}: {
 		xray: XRay | null;
 		stats: SessionStats;
 		layout: Layout;
 		layoutDetected: boolean;
+		onlayoutchange: (id: LayoutId) => void;
 		onrestart: () => void;
 	} = $props();
 
@@ -119,7 +122,13 @@
 	</dl>
 
 	{#if xray}
-		<KeyboardHeatmap keys={xray.keys} {layout} {layoutDetected} baselineMs={xray.baselineMs} />
+		<KeyboardHeatmap
+			keys={xray.keys}
+			{layout}
+			{layoutDetected}
+			{onlayoutchange}
+			baselineMs={xray.baselineMs}
+		/>
 
 		<div class="grid gap-12 md:grid-cols-2">
 			<SlowPairs pairs={xray.pairs} baselineMs={xray.baselineMs} />

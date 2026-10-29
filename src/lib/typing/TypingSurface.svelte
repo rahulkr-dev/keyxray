@@ -2,7 +2,22 @@
 	import { onMount } from 'svelte';
 	import type { TypingTest } from './test.svelte';
 
-	let { test }: { test: TypingTest } = $props();
+	let {
+		test,
+		variant = 'lines',
+		paragraphStarts = [0],
+		label = 'Typing test: type the words shown'
+	}: {
+		test: TypingTest;
+		/**
+		 * `lines`: a three-line window that scrolls itself, for the timed test.
+		 * `page`: the whole passage set as paragraphs, with the page scrolling to follow.
+		 */
+		variant?: 'lines' | 'page';
+		/** Character indices where paragraphs begin (page variant). */
+		paragraphStarts?: readonly number[];
+		label?: string;
+	} = $props();
 
 	let input: HTMLInputElement;
 	let lines: HTMLDivElement;
@@ -14,46 +29,73 @@
 	let scroll = $state(0);
 	let layoutVersion = $state(0);
 
-	/** Groups characters into words, each keeping its trailing space, so lines wrap between words. */
-	const words = $derived.by(() => {
-		const groups: { start: number; chars: readonly string[] }[] = [];
+	/**
+	 * Groups characters into words, each keeping its trailing space so lines wrap
+	 * between words, and words into paragraphs.
+	 */
+	const paragraphs = $derived.by(() => {
+		const starts = new Set(paragraphStarts);
+		const result: { start: number; chars: readonly string[] }[][] = [];
 		let start = 0;
 		test.chars.forEach((char, i) => {
 			if (char === ' ' || i === test.chars.length - 1) {
-				groups.push({ start, chars: test.chars.slice(start, i + 1) });
+				if (starts.has(start) || !result.length) result.push([]);
+				result.at(-1)!.push({ start, chars: test.chars.slice(start, i + 1) });
 				start = i + 1;
 			}
 		});
-		return groups;
+		return result;
 	});
 
 	onMount(() => {
 		charEls = lines.getElementsByClassName('char');
-		input.focus();
+		focus();
 	});
 
-	// Move the caret to the current character and keep its line second of three.
+	function focus() {
+		input.focus({ preventScroll: true });
+	}
+
+	// Move the caret to the current character and keep it in view.
 	$effect(() => {
 		void layoutVersion;
-		const { cursor, chars } = test;
+		const { cursor, chars, phase } = test;
 		const first = charEls?.[0] as HTMLElement | undefined;
 		const target = charEls?.[Math.min(cursor, chars.length - 1)] as HTMLElement | undefined;
 		if (!first || !target) return;
 
-		const lineHeight = parseFloat(getComputedStyle(lines).lineHeight);
 		const atEnd = cursor >= chars.length;
 		caret = {
 			x: target.offsetLeft + (atEnd ? target.offsetWidth : 0),
 			y: target.offsetTop
 		};
-		const line = Math.round((target.offsetTop - first.offsetTop) / lineHeight);
-		scroll = Math.max(0, line - 1) * lineHeight;
+
+		if (variant === 'lines') {
+			// Keep the current line second of three.
+			const lineHeight = parseFloat(getComputedStyle(lines).lineHeight);
+			const line = Math.round((target.offsetTop - first.offsetTop) / lineHeight);
+			scroll = Math.max(0, line - 1) * lineHeight;
+		} else if (phase === 'running') {
+			// Scroll the page once the caret drifts out of the comfortable middle band.
+			const { top, bottom } = target.getBoundingClientRect();
+			if (bottom > innerHeight * 0.7 || top < innerHeight * 0.15) {
+				const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+				scrollTo({
+					top: scrollY + top - innerHeight * 0.35,
+					behavior: reduced ? 'auto' : 'smooth'
+				});
+			}
+		}
 	});
 
 	function onkeydown(e: KeyboardEvent) {
 		if (e.key === 'Tab') {
-			e.preventDefault();
-			test.restart();
+			// In the test, Tab means "new words". In a passage it moves focus as usual,
+			// so a stray Tab can't throw away a half-typed part.
+			if (variant === 'lines') {
+				e.preventDefault();
+				test.restart();
+			}
 			return;
 		}
 		if (e.key === 'Escape') {
@@ -91,22 +133,26 @@
 	}
 
 	function focusFromAnywhere(e: KeyboardEvent) {
-		if (focused || e.key === 'Tab' || e.key === 'Escape' || e.metaKey || e.ctrlKey) return;
+		if (focused || test.phase === 'finished') return;
+		if (e.key === 'Tab' || e.key === 'Escape' || e.key === 'Enter' || e.metaKey || e.ctrlKey)
+			return;
 		const target = e.target as HTMLElement | null;
-		if (target?.closest('input, select, textarea, button, a, [contenteditable]')) return;
+		if (target?.closest('input, select, textarea, button, a, summary, [contenteditable]')) return;
 		e.preventDefault();
-		input.focus();
+		focus();
 	}
 </script>
 
 <svelte:window onkeydown={focusFromAnywhere} onresize={() => layoutVersion++} />
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div class="relative cursor-text" onclick={() => input.focus()}>
+<div class="relative cursor-text variant-{variant}" onclick={focus}>
+	<!-- Kept at the caret so browsers that scroll a focused field into view scroll to the caret. -->
 	<input
 		bind:this={input}
-		class="absolute inset-0 h-full w-full cursor-text opacity-0"
-		aria-label="Typing test: type the words shown"
+		class="absolute top-0 left-0 h-[1.2em] w-px opacity-0"
+		style:transform="translate({caret.x}px, {caret.y - scroll}px)"
+		aria-label={label}
 		autocomplete="off"
 		autocapitalize="off"
 		spellcheck="false"
@@ -117,13 +163,17 @@
 		onblur={() => (focused = false)}
 	/>
 
-	<div class="viewport font-mono" class:unfocused={!focused} aria-hidden="true">
+	<div class="viewport" class:unfocused={!focused && test.phase !== 'finished'} aria-hidden="true">
 		<div class="lines" bind:this={lines} style:transform="translateY({-scroll}px)">
-			{#each words as word (word.start)}
-				<span class="word">
-					{#each word.chars as char, j (j)}
-						{@const i = word.start + j}
-						<span class="char {test.states[i]}" class:space={char === ' '}>{char}</span>
+			{#each paragraphs as paragraph (paragraph[0].start)}
+				<span class="paragraph">
+					{#each paragraph as word (word.start)}
+						<span class="word">
+							{#each word.chars as char, j (j)}
+								{@const i = word.start + j}
+								<span class="char {test.states[i]}">{char}</span>
+							{/each}
+						</span>
 					{/each}
 				</span>
 			{/each}
@@ -135,21 +185,31 @@
 		</div>
 	</div>
 
-	{#if !focused}
-		<div
-			class="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-subtle"
-		>
-			Click here or press any key to focus
+	{#if !focused && test.phase !== 'finished'}
+		<div class="pointer-events-none absolute inset-0">
+			<p class="sticky top-[40vh] py-2 text-center text-sm text-subtle">
+				Click here or press any key to {test.phase === 'running' ? 'keep typing' : 'focus'}
+			</p>
 		</div>
 	{/if}
 </div>
 
 <style>
-	.viewport {
+	.variant-lines .viewport {
 		--line: 1.75em;
+		font-family: var(--font-mono);
 		font-size: clamp(1.25rem, 3.2vw, 1.75rem);
 		height: calc(var(--line) * 3);
 		overflow: hidden;
+	}
+
+	.variant-page .viewport {
+		--line: 1.8em;
+		font-family: var(--font-serif);
+		font-size: clamp(1.125rem, 2.4vw, 1.375rem);
+	}
+
+	.viewport {
 		transition: filter 150ms;
 	}
 
@@ -162,6 +222,15 @@
 		position: relative;
 		line-height: var(--line);
 		transition: transform 120ms ease-out;
+	}
+
+	.variant-lines .paragraph {
+		display: inline;
+	}
+
+	.variant-page .paragraph {
+		display: block;
+		margin-bottom: 1em;
 	}
 
 	.word {

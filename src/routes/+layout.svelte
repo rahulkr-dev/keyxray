@@ -1,13 +1,52 @@
 <script lang="ts">
 	import './layout.css';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import favicon from '#lib/assets/favicon.svg';
+	import { BRAND_NAME } from '#lib/brand.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+
+	const links = [
+		{ href: resolve('/'), label: 'Typing test', active: (path: string) => path === resolve('/') },
+		{
+			href: resolve('/read'),
+			label: 'Read a book',
+			active: (path: string) => path.startsWith(resolve('/read'))
+		}
+	];
 </script>
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-{@render children()}
+<div class="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 sm:px-8">
+	<header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-6">
+		<a
+			href={resolve('/')}
+			class="font-mono text-lg font-semibold tracking-tight lowercase focus-visible:outline-2 focus-visible:outline-accent"
+			>{BRAND_NAME}</a
+		>
+		<nav aria-label="Main">
+			<ul class="flex gap-1 text-sm">
+				{#each links as link (link.href)}
+					{@const current = link.active(page.url.pathname)}
+					<li>
+						<a
+							href={link.href}
+							class="rounded-md px-3 py-1.5 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+							class:bg-surface={current}
+							class:text-ink={current}
+							class:text-subtle={!current}
+							aria-current={current ? 'page' : undefined}>{link.label}</a
+						>
+					</li>
+				{/each}
+			</ul>
+		</nav>
+	</header>
+
+	{@render children()}
+</div>

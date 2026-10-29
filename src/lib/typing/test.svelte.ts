@@ -15,20 +15,25 @@ const TICK_MS = 100;
 export type TestPhase = 'ready' | 'running' | 'finished';
 
 export interface TypingTestOptions {
-	durationMs?: number;
+	/** `null` for an untimed session that ends when the text does. */
+	durationMs?: number | null;
 	makeText?: () => string;
 	/** Clock on the same timeline as `KeyboardEvent.timeStamp`. */
 	now?: () => number;
 }
 
-/** A timed typing test: wraps a `TypingSession` in reactive state and runs the countdown. */
+/**
+ * A typing session in reactive state: a timed test with a countdown, or an untimed
+ * passage that ends with the text.
+ */
 export class TypingTest {
-	readonly durationMs: number;
+	readonly durationMs: number | null;
 	phase = $state<TestPhase>('ready');
 	chars = $state.raw<readonly string[]>([]);
 	states = $state<CharState[]>([]);
 	cursor = $state(0);
 	remainingMs = $state(0);
+	elapsedMs = $state(0);
 	stats = $state.raw<SessionStats | null>(null);
 
 	#session!: TypingSession;
@@ -57,7 +62,8 @@ export class TypingTest {
 		this.chars = this.#session.chars;
 		this.states = [...this.#session.states];
 		this.cursor = 0;
-		this.remainingMs = this.durationMs;
+		this.remainingMs = this.durationMs ?? 0;
+		this.elapsedMs = 0;
 		this.stats = null;
 		this.phase = 'ready';
 	}
@@ -96,8 +102,13 @@ export class TypingTest {
 	/** Ends the test if `stamp` falls after the deadline. Returns whether input should be ignored. */
 	#timeUp(stamp: number): boolean {
 		if (this.phase === 'finished') return true;
-		if (this.phase === 'running' && this.#session.elapsedAt(stamp) >= this.durationMs) {
-			this.#finish(this.durationMs);
+		const { durationMs } = this;
+		if (
+			durationMs !== null &&
+			this.phase === 'running' &&
+			this.#session.elapsedAt(stamp) >= durationMs
+		) {
+			this.#finish(durationMs);
 			return true;
 		}
 		return false;
@@ -109,14 +120,16 @@ export class TypingTest {
 	}
 
 	#tick(): void {
-		const elapsed = this.#session.elapsedAt(this.#now());
-		this.remainingMs = Math.max(0, this.durationMs - elapsed);
-		if (elapsed >= this.durationMs) this.#finish(this.durationMs);
+		this.elapsedMs = this.#session.elapsedAt(this.#now());
+		if (this.durationMs === null) return;
+		this.remainingMs = Math.max(0, this.durationMs - this.elapsedMs);
+		if (this.elapsedMs >= this.durationMs) this.#finish(this.durationMs);
 	}
 
 	#finish(durationMs: number): void {
 		this.#stopTimer();
-		this.remainingMs = Math.max(0, this.durationMs - durationMs);
+		this.elapsedMs = durationMs;
+		if (this.durationMs !== null) this.remainingMs = Math.max(0, this.durationMs - durationMs);
 		this.stats = computeStats(this.#session.log, this.#session.states, durationMs);
 		this.phase = 'finished';
 	}

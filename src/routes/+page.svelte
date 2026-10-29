@@ -67,51 +67,52 @@
 
 <svelte:window onkeydown={onwindowkeydown} />
 
-<div class="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 sm:px-8">
-	<header class="flex items-center justify-between py-6">
-		<span class="font-mono text-lg font-semibold tracking-tight lowercase">{BRAND_NAME}</span>
-
-		<label class="flex items-center gap-2 text-sm text-subtle">
-			Layout
-			<select
-				class="rounded-md border border-surface bg-paper px-2 py-1 text-ink focus-visible:outline-2 focus-visible:outline-accent"
-				bind:value={layout}
-				onchange={() => saveLayout(layout)}
-			>
-				{#each Object.values(LAYOUTS) as option (option.id)}
-					<option value={option.id}>{option.name}</option>
-				{/each}
-			</select>
-		</label>
-	</header>
-
-	<main
-		class="flex flex-1 flex-col gap-6 pb-24"
-		class:justify-center={test.phase !== 'finished'}
-		class:pt-6={test.phase === 'finished'}
-	>
-		{#if test.phase === 'finished' && test.stats}
-			<XRayReport
-				{xray}
-				stats={test.stats}
-				layout={LAYOUTS[layout]}
-				{layoutDetected}
-				onrestart={() => test.restart()}
-			/>
-		{:else}
-			<p
-				class="font-mono text-2xl tabular-nums transition-colors"
-				class:text-accent={test.phase === 'running'}
-				class:text-muted={test.phase === 'ready'}
-				aria-live="off"
-			>
-				{Math.ceil(test.remainingMs / 1000)}
-			</p>
-			<TypingSurface {test} />
-			<p class="text-center text-xs text-muted">
+<main
+	class="flex flex-1 flex-col gap-6 pb-24"
+	class:justify-center={test.phase !== 'finished'}
+	class:pt-6={test.phase === 'finished'}
+>
+	{#if test.phase === 'finished' && test.stats}
+		<XRayReport
+			{xray}
+			stats={test.stats}
+			layout={LAYOUTS[layout]}
+			{layoutDetected}
+			onlayoutchange={(id) => {
+				layout = id;
+				saveLayout(id);
+			}}
+			onrestart={() => test.restart()}
+		/>
+	{:else}
+		<p
+			class="font-mono text-2xl tabular-nums transition-colors"
+			class:text-accent={test.phase === 'running'}
+			class:text-muted={test.phase === 'ready'}
+			aria-live="off"
+		>
+			{Math.ceil(test.remainingMs / 1000)}
+		</p>
+		<TypingSurface {test} />
+		<div
+			class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center text-xs text-muted"
+		>
+			<p>
 				Start typing to begin · <kbd class="font-mono">tab</kbd> new words ·
 				<kbd class="font-mono">esc</kbd> unfocus
 			</p>
-		{/if}
-	</main>
-</div>
+			<label class="flex items-center gap-1.5">
+				Layout
+				<select
+					class="rounded border border-surface bg-paper px-1.5 py-0.5 text-ink focus-visible:outline-2 focus-visible:outline-accent"
+					bind:value={layout}
+					onchange={() => saveLayout(layout)}
+				>
+					{#each Object.values(LAYOUTS) as option (option.id)}
+						<option value={option.id}>{option.name}</option>
+					{/each}
+				</select>
+			</label>
+		</div>
+	{/if}
+</main>

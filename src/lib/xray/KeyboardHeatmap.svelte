@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { KeyStat, Layout } from '#lib/engine/index.ts';
+	import { LAYOUTS, type KeyStat, type Layout, type LayoutId } from '#lib/engine/index.ts';
 	import { KEYBOARD_ROWS, KEYBOARD_UNITS } from './keyboard.ts';
 	import {
 		ERROR_LEGEND,
@@ -14,11 +14,13 @@
 		keys,
 		layout,
 		layoutDetected,
+		onlayoutchange,
 		baselineMs
 	}: {
 		keys: readonly KeyStat[];
 		layout: Layout;
 		layoutDetected: boolean;
+		onlayoutchange: (id: LayoutId) => void;
 		baselineMs: number;
 	} = $props();
 
@@ -159,11 +161,25 @@
 		</li>
 	</ul>
 
-	<p class="text-xs text-muted">
-		{layout.name} layout{layoutDetected
-			? ', detected from your typing.'
-			: '. Change it at the top of the page if that’s not your keyboard.'}
-	</p>
+	<div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+		<label class="flex items-center gap-1.5">
+			Keyboard layout
+			<select
+				class="rounded border border-surface bg-paper px-1.5 py-0.5 text-ink focus-visible:outline-2 focus-visible:outline-accent"
+				value={layout.id}
+				onchange={(e) => onlayoutchange(e.currentTarget.value as LayoutId)}
+			>
+				{#each Object.values(LAYOUTS) as option (option.id)}
+					<option value={option.id}>{option.name}</option>
+				{/each}
+			</select>
+		</label>
+		<span
+			>{layoutDetected
+				? 'Detected from your typing.'
+				: 'Change it if that’s not your keyboard.'}</span
+		>
+	</div>
 
 	<details class="text-sm">
 		<summary class="cursor-pointer text-subtle hover:text-ink">Show as a table</summary>
