@@ -15,7 +15,6 @@ export interface AnalyticsEvents {
 	};
 	xray_share_opened: { insight: string };
 	xray_shared: { method: 'share' | 'copy' | 'download' };
-	email_submitted: { source: string; outcome: 'joined' | 'already' | 'unavailable' | 'error' };
 	library_viewed: { books_started: number; books_finished: number };
 	book_viewed: { book: string; parts_completed: number };
 	part_started: { book: string; story: string; part: number; book_part: number };

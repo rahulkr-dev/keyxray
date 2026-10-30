@@ -5,8 +5,8 @@ import { defineConfig, devices } from '@playwright/test';
  * runtime. WebKit needs system libraries that may be missing on a dev machine;
  * `npm run test:e2e:docker` runs everything in Playwright's image instead.
  *
- * The server ignores `.env`, so tests never send sign-ups or analytics to the real
- * Supabase and PostHog projects configured for local development.
+ * The server ignores `.env`, so tests never send data to the real services
+ * configured for local development.
  */
 export default defineConfig({
 	testDir: 'tests/e2e',

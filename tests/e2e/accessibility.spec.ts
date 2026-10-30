@@ -74,7 +74,6 @@ const states: [string, (page: Page) => Promise<void>][] = [
 			await page.getByRole('group', { name: /Words per minute by day/ }).focus();
 		}
 	],
-	['waitlist', (page) => page.goto('/waitlist').then(() => undefined)],
 	['not found', (page) => page.goto('/read/nope/1').then(() => undefined)]
 ];
 
@@ -122,8 +121,7 @@ test('pages reflow at 320px wide without sideways scrolling', async ({ page }) =
 		'/read/adventures-of-sherlock-holmes',
 		'/read/adventures-of-sherlock-holmes/a-scandal-in-bohemia/1',
 		'/practice',
-		'/progress',
-		'/waitlist'
+		'/progress'
 	]) {
 		await page.goto(path);
 		const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
