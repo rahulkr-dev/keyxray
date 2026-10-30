@@ -110,9 +110,12 @@ const MIN_TARGET_WEIGHT = 0.25;
  * How much each weak pair should count when looking for passages that exercise it:
  * the extra cost it carries over a typical pair. Today's targets always count.
  */
-export function weakPairWeights(plan: PracticePlan): Map<string, number> {
-	const weights = new Map(weakBigrams(plan.profile).map((b) => [b.bigram, b.score - 1]));
-	for (const target of plan.targets) {
+export function weakPairWeights(
+	profile: BigramProfile,
+	targets: readonly string[] = []
+): Map<string, number> {
+	const weights = new Map(weakBigrams(profile).map((b) => [b.bigram, b.score - 1]));
+	for (const target of targets) {
 		weights.set(target, Math.max(weights.get(target) ?? 0, MIN_TARGET_WEIGHT));
 	}
 	return weights;

@@ -115,7 +115,7 @@
 		const reading = lastReadBook(sessions);
 		passage =
 			(reading ? await loadNextPassage(reading) : null) ??
-			(plan ? await loadAdaptivePassage(weakPairWeights(plan)) : null);
+			(plan ? await loadAdaptivePassage(weakPairWeights(plan.profile, plan.targets)) : null);
 		doneToday = practisedToday(sessions, now);
 		firstPractice = !sessions.some((s) => s.source.kind === 'practice');
 		phase = plan ? 'intro' : 'empty';

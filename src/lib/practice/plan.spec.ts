@@ -67,12 +67,14 @@ describe('planPractice', () => {
 describe('weakPairWeights', () => {
 	it('weighs weak pairs by their extra cost and always counts the targets', () => {
 		const plan = planPractice([stored(TEXT, slowOu)], [], NOW)!;
-		const weights = weakPairWeights(plan);
+		const weights = weakPairWeights(plan.profile, plan.targets);
 
 		expect(weights.get('ou')).toBeCloseTo(plan.profile.bigrams[0].score - 1);
 
 		const polishing = planPractice([stored(`${TEXT} ${TEXT}`, even)], [], NOW)!;
-		expect([...weakPairWeights(polishing).values()]).toEqual([0.25, 0.25, 0.25]);
+		expect([...weakPairWeights(polishing.profile, polishing.targets).values()]).toEqual([
+			0.25, 0.25, 0.25
+		]);
 	});
 });
 

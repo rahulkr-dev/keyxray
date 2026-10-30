@@ -52,3 +52,27 @@ export function rankParts(
 		})
 		.sort((a, b) => b.score - a.score);
 }
+
+/** Only chapters this much richer than the book's typical part earn a hint. */
+const HINT_RATIO = 1.25;
+const MAX_HINTS = 3;
+
+/**
+ * Chapters that stand out for practising the weighted pairs, by slug, with the pairs
+ * each is richest in. At most three, best first.
+ */
+export function chapterHints(
+	data: BookBigrams,
+	weights: ReadonlyMap<string, number>
+): Map<string, string[]> {
+	const ranked = rankParts('', data, weights);
+	if (!ranked.length) return new Map();
+	const typical = ranked[ranked.length >> 1].score;
+
+	const hints = new Map<string, string[]>();
+	for (const match of ranked) {
+		if (hints.size >= MAX_HINTS || match.score < typical * HINT_RATIO) break;
+		if (!hints.has(match.ref.story)) hints.set(match.ref.story, match.pairs.slice(0, 2));
+	}
+	return hints;
+}

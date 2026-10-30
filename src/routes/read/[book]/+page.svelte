@@ -5,21 +5,41 @@
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { resolve } from '$app/paths';
 	import { continueFrom, type PartRef, type StorySummary } from '#lib/library/books.ts';
+	import { bigramsUrl, chapterHints, type BookBigrams } from '#lib/library/coverage.ts';
 	import { loadProgress, type ReadingProgress } from '#lib/library/progress.ts';
+	import { recentProfile, weakPairWeights } from '#lib/practice/plan.ts';
+	import { loadSessions } from '#lib/storage/sessions.ts';
+	import RichText from '#lib/xray/RichText.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	const book = $derived(data.book);
 
 	let progress = $state<ReadingProgress>({ completed: [], lastCompleted: null });
+	/** Chapters that stand out for the typist's weak pairs, with those pairs. */
+	let hints = $state.raw<Map<string, string[]>>(new Map());
+
 	// Moving between books reuses this page, so progress reloads whenever the book changes.
 	$effect(() => {
 		const slug = book.slug;
 		untrack(() => {
 			progress = loadProgress(slug);
 			track('book_viewed', { book: slug, parts_completed: progress.completed.length });
+			hints = new Map();
+			loadHints(slug);
 		});
 	});
+
+	async function loadHints(slug: string) {
+		const profile = recentProfile(await loadSessions());
+		if (!profile) return;
+		try {
+			const bigrams = (await (await fetch(bigramsUrl(slug))).json()) as BookBigrams;
+			if (slug === book.slug) hints = chapterHints(bigrams, weakPairWeights(profile));
+		} catch {
+			// Hints are a nicety; the contents work without them.
+		}
+	}
 
 	const next = $derived(continueFrom(book, progress.lastCompleted));
 	const nextStory = $derived(book.stories.find((s) => s.slug === next?.story));
@@ -88,7 +108,18 @@
 						class="grid grid-cols-[2rem_1fr_auto] items-center gap-x-3 gap-y-1 py-3 hover:bg-surface/60 focus-visible:outline-2 focus-visible:outline-accent sm:grid-cols-[2rem_1fr_10rem_auto]"
 					>
 						<span class="font-mono text-sm text-muted">{story.number}</span>
-						<span class="font-serif text-lg">{story.title}</span>
+						<span class="flex flex-col">
+							<span class="font-serif text-lg">{story.title}</span>
+							{#if hints.has(story.slug)}
+								<span class="text-xs text-subtle">
+									Good practice for <RichText
+										parts={hints
+											.get(story.slug)!
+											.flatMap((code, i) => (i ? [', ', { code }] : [{ code }]))}
+									/>
+								</span>
+							{/if}
+						</span>
 						<span class="meter col-start-2 sm:col-start-3" aria-hidden="true">
 							<span style:width="{(done / story.parts) * 100}%"></span>
 						</span>

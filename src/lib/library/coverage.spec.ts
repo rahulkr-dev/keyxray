@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rankParts, type BookBigrams } from './coverage';
+import { chapterHints, rankParts, type BookBigrams } from './coverage';
 
 const data: BookBigrams = {
 	pairs: ['th', 'he', 'ou'],
@@ -38,5 +38,19 @@ describe('rankParts', () => {
 
 	it('returns nothing when none of the pairs were profiled', () => {
 		expect(rankParts('book', data, new Map([['qz', 1]]))).toEqual([]);
+	});
+});
+
+describe('chapterHints', () => {
+	it('names chapters well above the book’s typical part, with their pairs', () => {
+		const hints = chapterHints(data, new Map([['ou', 1]]));
+
+		expect([...hints]).toEqual([['first', ['ou']]]);
+	});
+
+	it('gives no hints when nothing stands out', () => {
+		const even: BookBigrams = { pairs: ['ou'], parts: { 'a/1': [100, 5], 'b/1': [100, 5] } };
+
+		expect(chapterHints(even, new Map([['ou', 1]])).size).toBe(0);
 	});
 });
