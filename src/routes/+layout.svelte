@@ -20,6 +20,16 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	<meta property="og:site_name" content={BRAND_NAME} />
+	<meta property="og:type" content="website" />
+	<meta property="og:image" content={new URL('/og.png', page.url.origin).href} />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta
+		property="og:image:alt"
+		content="{BRAND_NAME}: a 60-second typing test that X-rays your keyboard"
+	/>
+	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 <div class="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 sm:px-8">

@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { track } from '#lib/analytics/index.ts';
 	import { BRAND_NAME } from '#lib/brand.ts';
+	import PageMeta from '#lib/PageMeta.svelte';
 	import WaitlistForm from '#lib/WaitlistForm.svelte';
 	import { resolve } from '$app/paths';
 	import { continueFrom, type PartRef, type StorySummary } from '#lib/library/books.ts';
@@ -36,13 +37,10 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{book.title}: type it free · {BRAND_NAME}</title>
-	<meta
-		name="description"
-		content="Practise touch typing on {book.title} by {book.author}, in short parts of about five minutes each."
-	/>
-</svelte:head>
+<PageMeta
+	title="{book.title}: type it free · {BRAND_NAME}"
+	description="Practise touch typing on {book.title} by {book.author}, in short parts of about five minutes each."
+/>
 
 <main class="flex flex-col gap-12 pt-6 pb-24">
 	<header class="flex max-w-2xl flex-col gap-4">

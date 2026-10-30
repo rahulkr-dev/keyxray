@@ -14,8 +14,17 @@ async function loadPostHog(key: string): Promise<AnalyticsClient> {
 		cookieless_mode: 'always',
 		person_profiles: 'identified_only',
 		capture_pageview: 'history_change',
+		// Only the events in events.ts, plus page views. These extras can be switched on in
+		// the PostHog project's settings; turning them off here keeps the site's choice.
 		autocapture: false,
-		disable_session_recording: true
+		capture_dead_clicks: false,
+		capture_heatmaps: false,
+		capture_performance: false,
+		capture_exceptions: false,
+		disable_session_recording: true,
+		disable_surveys: true,
+		disable_product_tours: true,
+		disable_conversations: true
 	});
 	return posthog;
 }

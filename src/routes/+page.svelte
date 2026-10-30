@@ -10,6 +10,7 @@
 	} from '#lib/engine/index.ts';
 	import { track } from '#lib/analytics/index.ts';
 	import { BRAND_NAME } from '#lib/brand.ts';
+	import PageMeta from '#lib/PageMeta.svelte';
 	import { loadLayout, saveLayout } from '#lib/preferences.ts';
 	import TypingSurface from '#lib/typing/TypingSurface.svelte';
 	import { TypingTest } from '#lib/typing/test.svelte.ts';
@@ -73,13 +74,10 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{BRAND_NAME}: find out why your typing is stuck</title>
-	<meta
-		name="description"
-		content="A 60-second typing test that shows which keys, letter pairs and fingers are slowing you down."
-	/>
-</svelte:head>
+<PageMeta
+	title="{BRAND_NAME}: find out why your typing is stuck"
+	description="A 60-second typing test that shows which keys, letter pairs and fingers are slowing you down."
+/>
 
 <svelte:window onkeydown={onwindowkeydown} />
 

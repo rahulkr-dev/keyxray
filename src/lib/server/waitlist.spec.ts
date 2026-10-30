@@ -40,6 +40,8 @@ describe('joinWaitlist', () => {
 		expect(outcome).toEqual({ ok: true, status: 'joined' });
 		expect(calls[0].url).toBe('https://project.supabase.co/rest/v1/waitlist');
 		expect(calls[0].init.headers).toMatchObject({ apikey: 'publishable-key' });
+		// Publishable keys aren't JWTs; Supabase says to keep them off the Authorization header.
+		expect(calls[0].init.headers).not.toHaveProperty('Authorization');
 		expect(JSON.parse(calls[0].init.body as string)).toEqual({
 			email: 'ada@example.com',
 			source: 'xray'
@@ -59,6 +61,25 @@ describe('joinWaitlist', () => {
 		const { fn } = fakeFetch(500);
 		const outcome = await joinWaitlist('ada@example.com', 'xray', config, fn);
 
-		expect(outcome).toMatchObject({ ok: false, status: 'error' });
+		expect(outcome).toMatchObject({ ok: false, status: 'error', detail: 'HTTP 500' });
+	});
+
+	it('describes Supabase errors for the logs without repeating the submitted row', async () => {
+		const fn = (async () =>
+			Response.json(
+				{
+					code: '23514',
+					message: 'new row violates check constraint "waitlist_email_check"',
+					details: 'Failing row contains (ada@example.com, xray).',
+					hint: null
+				},
+				{ status: 400 }
+			)) as unknown as typeof fetch;
+		const outcome = await joinWaitlist('ada@example.com', 'xray', config, fn);
+
+		expect(outcome).toMatchObject({
+			detail: 'HTTP 400 23514 new row violates check constraint "waitlist_email_check"'
+		});
+		expect(JSON.stringify(outcome)).not.toContain('ada@example.com');
 	});
 });

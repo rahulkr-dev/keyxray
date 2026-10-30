@@ -24,3 +24,7 @@ vite.config.ts.timestamp-*
 
 # Browser automation output
 .playwright-mcp
+
+# Playwright
+/test-results/
+/playwright-report/

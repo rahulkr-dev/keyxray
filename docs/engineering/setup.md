@@ -21,7 +21,9 @@ Variables are declared and validated in `src/env.ts`. Copy `.env.example` to `.e
 2. Run `supabase/migrations/0001_waitlist.sql` in the SQL editor (or `supabase db push`). It creates the `waitlist` table with row-level security that lets the public key **insert only**: it cannot read, change or delete sign-ups.
 3. In **Project Settings → API**, copy:
    - the project URL → `SUPABASE_URL`
-   - the **publishable / anon** key → `SUPABASE_KEY`
+   - the **publishable** key (`sb_publishable_…`; older projects call it the anon key) → `SUPABASE_KEY`
+
+   Supabase's **Connect** panel may show these as `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Use the values under this app's names; only the server reads them, so they need no `PUBLIC_` prefix.
 
    Do **not** use the service-role (secret) key. The app doesn't need it, and the table's security depends on the app using the limited key.
 

@@ -4,11 +4,20 @@ export type WaitlistSource = (typeof WAITLIST_SOURCES)[number];
 
 export type JoinOutcome =
 	| { ok: true; status: 'joined' | 'already' }
-	| { ok: false; status: 'invalid' | 'unavailable' | 'error'; message: string };
+	| {
+			ok: false;
+			status: 'invalid' | 'unavailable' | 'error';
+			message: string;
+			/** For server logs: Supabase's status, error code and message, never the submitted row. */
+			detail?: string;
+	  };
 
 export interface SupabaseConfig {
 	url: string;
-	/** The project's publishable (anon) key; the table's row-level security allows inserts only. */
+	/**
+	 * The project's publishable key (`sb_publishable_…`, or a legacy anon key); the table's
+	 * row-level security allows inserts only.
+	 */
 	key: string;
 }
 
@@ -33,9 +42,10 @@ export async function joinWaitlist(
 ): Promise<JoinOutcome> {
 	const response = await fetchFn(`${config.url.replace(/\/$/, '')}/rest/v1/waitlist`, {
 		method: 'POST',
+		// Publishable keys aren't JWTs, so they go on `apikey` only; `Authorization: Bearer`
+		// is for a signed-in user's token. Without one, Supabase runs the request as `anon`.
 		headers: {
 			apikey: config.key,
-			Authorization: `Bearer ${config.key}`,
 			'Content-Type': 'application/json',
 			Prefer: 'return=minimal'
 		},
@@ -48,6 +58,20 @@ export async function joinWaitlist(
 	return {
 		ok: false,
 		status: 'error',
-		message: 'Something went wrong saving your email. Please try again.'
+		message: 'Something went wrong saving your email. Please try again.',
+		detail: await describeFailure(response)
 	};
+}
+
+/**
+ * Supabase errors carry `code`, `message`, `details` and `hint`. Only `code` and
+ * `message` are kept: `details` can repeat the rejected row, including the email.
+ */
+async function describeFailure(response: Response): Promise<string> {
+	try {
+		const { code, message } = (await response.json()) as { code?: string; message?: string };
+		return [`HTTP ${response.status}`, code, message].filter(Boolean).join(' ');
+	} catch {
+		return `HTTP ${response.status}`;
+	}
 }

@@ -40,7 +40,13 @@ export const actions: Actions = {
 			fetch
 		);
 		if (outcome.ok) return { status: outcome.status };
-		console.error(`[waitlist] Supabase insert failed for a sign-up from "${source}".`);
+		const hint =
+			outcome.detail?.includes('PGRST205') || outcome.detail?.includes('42501')
+				? ' Has supabase/migrations/0001_waitlist.sql been run on this project?'
+				: '';
+		console.error(
+			`[waitlist] Supabase insert failed for a sign-up from "${source}": ${outcome.detail}.${hint}`
+		);
 		return fail(502, { status: outcome.status, message: outcome.message });
 	}
 };
