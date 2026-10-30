@@ -59,6 +59,10 @@ describe('TypingSession', () => {
 
 		expect(strict.states[3]).toBe('error');
 		expect(loose.states[3]).toBe('correct');
+
+		const question = new TypingSession('¿Sí?', { accentInsensitive: true });
+		typeInto(question, '?Si?');
+		expect(question.states.every((s) => s === 'correct')).toBe(true);
 	});
 
 	it('resets a backspaced character to pending', () => {

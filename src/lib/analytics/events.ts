@@ -40,6 +40,13 @@ export interface AnalyticsEvents {
 	race_started: Record<string, never>;
 	race_finished: { won: boolean; margin_wpm: number };
 	code_completed: { language: string; wpm: number; accuracy: number };
+	language_completed: {
+		language: string;
+		passage: string;
+		accents_optional: boolean;
+		accents_exact: number;
+		accents_total: number;
+	};
 	rhythm_started: { baseline_ms: number };
 	rhythm_completed: {
 		blocks: number;

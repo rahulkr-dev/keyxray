@@ -13,6 +13,11 @@
 			description: 'Type real code, brackets and all, or paste your own.'
 		},
 		{
+			href: resolve('/languages'),
+			title: 'Languages',
+			description: 'Type beginner passages in Spanish or French, with every word translated.'
+		},
+		{
 			href: resolve('/race'),
 			title: 'Race your best',
 			description: 'Retype your fastest test against a replay of yourself.'

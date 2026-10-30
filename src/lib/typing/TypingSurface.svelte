@@ -7,7 +7,8 @@
 		variant = 'lines',
 		paragraphStarts = [0],
 		label = 'Typing test: type the words shown',
-		ghost = null
+		ghost = null,
+		wordTitle
 	}: {
 		test: TypingTest;
 		/**
@@ -21,6 +22,8 @@
 		label?: string;
 		/** Where a replayed run's cursor is, drawn as a second, quieter caret. */
 		ghost?: number | null;
+		/** A tooltip for each word, such as its translation, shown on hover. */
+		wordTitle?: (word: string) => string | undefined;
 	} = $props();
 
 	let input: HTMLInputElement;
@@ -220,7 +223,7 @@
 			{#each paragraphs as paragraph (paragraph[0].start)}
 				<span class="paragraph">
 					{#each paragraph as word (word.start)}
-						<span class="word">
+						<span class="word" title={wordTitle?.(word.chars.join('').trim())}>
 							{#each word.chars as char, j (j)}
 								{@const i = word.start + j}
 								<span class="char {test.states[i]}">{char}</span>
