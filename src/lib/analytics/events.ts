@@ -26,6 +26,8 @@ export interface AnalyticsEvents {
 		wpm: number;
 		accuracy: number;
 	};
+	text_imported: { origin: 'paste' | 'file' | 'url'; chapters: number; parts: number };
+	text_part_completed: { wpm: number; accuracy: number };
 	/** Activation is `test_completed` followed by a first `practice_completed`. */
 	practice_started: {
 		targets: number;

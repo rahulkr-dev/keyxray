@@ -4,14 +4,17 @@
 	import { resolve } from '$app/paths';
 	import { track } from '#lib/analytics/index.ts';
 	import { loadLayout } from '#lib/preferences.ts';
+	import type { SessionSource } from '#lib/storage/db.ts';
 	import { saveTypingTest } from '#lib/storage/sessions.ts';
 	import TypingSurface from '#lib/typing/TypingSurface.svelte';
 	import { TypingTest } from '#lib/typing/test.svelte.ts';
-	import { typingText, type Book, type Part, type PartRef, type StorySummary } from './books.ts';
+	import { typingText, type Part, type PartRef, type StorySummary } from './books.ts';
 	import { markCompleted } from './progress.ts';
 
 	let {
-		book,
+		title,
+		progressKey,
+		source,
 		story,
 		part,
 		ref,
@@ -20,7 +23,12 @@
 		nextStoryTitle,
 		nextPreview
 	}: {
-		book: Book;
+		/** The book or imported text this part belongs to. */
+		title: string;
+		/** Where reading progress is kept (see `markCompleted`). */
+		progressKey: string;
+		/** How the finished part is saved, which also says where its pages are. */
+		source: Extract<SessionSource, { kind: 'book' }>;
 		story: StorySummary;
 		part: Part;
 		ref: PartRef;
@@ -39,32 +47,32 @@
 	let summary = $state<HTMLElement>();
 
 	const progress = $derived(test.cursor / test.chars.length);
-	const contentsHref = $derived(resolve('/read/[book]', { book: book.slug }));
+	const contentsHref = $derived(resolve('/read/[book]', { book: source.book }));
 	const nextHref = $derived(
 		next
 			? resolve('/read/[book]/[story]/[part]', {
-					book: book.slug,
+					book: source.book,
 					story: next.story,
 					part: String(next.part)
 				})
 			: contentsHref
 	);
-
 	$effect(() => {
-		const position = { book: book.slug, story: ref.story, part: ref.part, book_part: bookPart };
-		if (test.phase === 'running') track('part_started', position);
+		// Reading funnels are measured for the library's books, not for people's own texts.
+		const position =
+			source.kind === 'book'
+				? { book: source.book, story: ref.story, part: ref.part, book_part: bookPart }
+				: null;
+		if (test.phase === 'running' && position) track('part_started', position);
 		if (test.phase !== 'finished' || !test.stats) return;
-		markCompleted(book.slug, ref);
-		saveTypingTest(test, {
-			mode: 'reading',
-			layout: loadLayout(),
-			source: { kind: 'book', book: book.slug, story: ref.story, part: ref.part }
-		});
-		track('part_completed', {
-			...position,
+		markCompleted(progressKey, ref);
+		saveTypingTest(test, { mode: 'reading', layout: loadLayout(), source });
+		const result = {
 			wpm: Math.round(test.stats.wpm),
 			accuracy: Math.round(test.stats.accuracy * 1000) / 1000
-		});
+		};
+		if (position) track('part_completed', { ...position, ...result });
+		else track('text_part_completed', result);
 		tick().then(() => {
 			summary?.focus({ preventScroll: true });
 			summary?.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -105,7 +113,7 @@
 
 <article class="mx-auto flex w-full max-w-[42rem] flex-col gap-8">
 	<header class="flex flex-col gap-1">
-		<a href={contentsHref} class="text-sm text-subtle hover:text-ink">← {book.title}</a>
+		<a href={contentsHref} class="text-sm text-subtle hover:text-ink">← {title}</a>
 		<h1 class="font-serif text-2xl font-semibold sm:text-3xl">{story.title}</h1>
 		<p class="text-sm text-muted">Part {ref.part} of {story.parts}</p>
 	</header>

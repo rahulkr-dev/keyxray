@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { continueFrom, nextPart, typingText, type Book } from './books';
+import { continueFrom, nextPart, partContext, typingText, type Book } from './books';
 
 const book: Book = {
 	slug: 'test-book',
@@ -46,5 +46,36 @@ describe('typingText', () => {
 		expect(result.paragraphStarts).toEqual([0, 13, 20]);
 		expect(result.text[13]).toBe('"');
 		expect(result.text[20]).toBe('D');
+	});
+});
+
+describe('partContext', () => {
+	const story = {
+		number: 1,
+		slug: 'first',
+		title: 'First',
+		parts: [
+			{ paragraphs: ['Opening words.'], words: 2 },
+			{ paragraphs: ['It was a dark and stormy night; the rain fell in torrents.'], words: 12 }
+		]
+	};
+
+	it('places a part in the book and previews the next one in the same story', () => {
+		expect(partContext(book, story, 1)).toEqual({
+			ref: { story: 'first', part: 1 },
+			bookPart: 1,
+			next: { story: 'first', part: 2 },
+			nextStoryTitle: 'First',
+			nextPreview: 'It was a dark and stormy night; the rain fell in torrents'
+		});
+	});
+
+	it('names the next story at the end of one, without a preview', () => {
+		expect(partContext(book, story, 2)).toMatchObject({
+			bookPart: 2,
+			next: { story: 'second', part: 1 },
+			nextStoryTitle: 'Second',
+			nextPreview: null
+		});
 	});
 });

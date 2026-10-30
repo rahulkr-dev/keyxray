@@ -79,3 +79,32 @@ export function typingText(part: Part): { text: string; paragraphStarts: number[
 	}
 	return { text: part.paragraphs.join(' '), paragraphStarts };
 }
+
+/** Words of the next part shown as a teaser at the end of a part. */
+const PREVIEW_WORDS = 16;
+
+/**
+ * Where a part sits in its book: its position across the whole book, the part after
+ * it, and a few opening words of that part when it is in the same story.
+ */
+export function partContext(book: Book, story: Story, part: number) {
+	const ref = { story: story.slug, part };
+	const next = nextPart(book, ref);
+	const nextPreview =
+		next?.story === story.slug
+			? story.parts[next.part - 1].paragraphs[0]
+					.split(' ')
+					.slice(0, PREVIEW_WORDS)
+					.join(' ')
+					.replace(/[.,;:!?]+$/, '')
+			: null;
+	const storiesBefore = book.stories.slice(0, story.number - 1);
+	return {
+		ref,
+		/** 1-based position across the whole book: how far into the book this part is. */
+		bookPart: storiesBefore.reduce((sum, s) => sum + s.parts, 0) + part,
+		next,
+		nextStoryTitle: book.stories.find((s) => s.slug === next?.story)?.title ?? null,
+		nextPreview
+	};
+}
