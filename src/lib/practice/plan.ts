@@ -33,6 +33,10 @@ export interface PracticePlan {
 	polishing: boolean;
 }
 
+/** The typist's recent typing: their latest sessions' letter pairs and typical pace. */
+export const recentProfile = (sessions: readonly StoredSession[]) =>
+	bigramProfile(sessions.slice(-RECENT_SESSIONS).map((s) => s.log));
+
 /**
  * Plans today's practice from stored sessions and the review schedule. Returns `null`
  * until there is enough typing to know what to work on.
@@ -42,7 +46,7 @@ export function planPractice(
 	reviews: readonly Review[],
 	now: number
 ): PracticePlan | null {
-	const profile = bigramProfile(sessions.slice(-RECENT_SESSIONS).map((s) => s.log));
+	const profile = recentProfile(sessions);
 	if (!profile) return null;
 
 	const targets = chooseTargets(profile, reviews, COMMON_WORDS, now);

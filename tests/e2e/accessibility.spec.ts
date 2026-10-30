@@ -82,6 +82,14 @@ const states: [string, (page: Page) => Promise<void>][] = [
 			await expect(page.getByText('Its caret is the faint one.')).toBeVisible();
 		}
 	],
+	[
+		'rhythm',
+		async (page) => {
+			await completeTest(page);
+			await page.goto('/rhythm');
+			await expect(page.getByText('Rhythm · block 1 of 4')).toBeVisible();
+		}
+	],
 	['not found', (page) => page.goto('/read/nope/1').then(() => undefined)]
 ];
 
@@ -130,7 +138,8 @@ test('pages reflow at 320px wide without sideways scrolling', async ({ page }) =
 		'/read/adventures-of-sherlock-holmes/a-scandal-in-bohemia/1',
 		'/practice',
 		'/progress',
-		'/race'
+		'/race',
+		'/rhythm'
 	]) {
 		await page.goto(path);
 		const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);

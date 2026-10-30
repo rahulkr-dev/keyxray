@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { KeystrokeEvent, LayoutId, Review, SessionStats } from '#lib/engine/index.ts';
 
-export type SessionMode = 'test' | 'reading' | 'warmup' | 'drill' | 'race';
+export type SessionMode = 'test' | 'reading' | 'warmup' | 'drill' | 'race' | 'rhythm';
 
 export type PracticeStep = 'warmup' | 'drill' | 'check';
 
@@ -11,7 +11,9 @@ export type SessionSource =
 	| { kind: 'book'; book: string; story: string; part: number }
 	| { kind: 'practice'; step: PracticeStep; targets?: string[] }
 	/** A rerun of a test's text against the replay of an earlier run, `ghost`. */
-	| { kind: 'race'; ghost: string };
+	| { kind: 'race'; ghost: string }
+	/** A rhythm session paced from `baselineMs`. */
+	| { kind: 'rhythm'; baselineMs: number };
 
 /** One finished typing session, with its raw keystroke log. */
 export interface StoredSession {

@@ -25,6 +25,7 @@
 		type PracticePlan,
 		type TargetResult
 	} from './plan.ts';
+	import OtherModes from './OtherModes.svelte';
 	import { loadNextPassage, type Passage } from './passage.ts';
 
 	type StepId = PracticeStep | 'passage';
@@ -259,6 +260,8 @@
 			</button>
 			<span class="text-xs text-muted">or press <kbd class="font-mono">enter</kbd></span>
 		</div>
+
+		<OtherModes />
 	</section>
 {:else if phase === 'step' && test && step}
 	<!-- A passage is set as a page of prose; word steps use the full width, like the test. -->
@@ -371,6 +374,8 @@
 			>
 			<a href={resolve('/read')} class="text-sm text-subtle hover:text-ink">Keep reading</a>
 		</div>
+
+		<OtherModes />
 	</section>
 {/if}
 

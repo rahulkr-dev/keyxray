@@ -32,6 +32,12 @@ export interface AnalyticsEvents {
 	practice_completed: { improved: boolean; first: boolean };
 	race_started: Record<string, never>;
 	race_finished: { won: boolean; margin_wpm: number };
+	rhythm_started: { baseline_ms: number };
+	rhythm_completed: {
+		blocks: number;
+		steadiness_ease: number | null;
+		steadiness_push: number | null;
+	};
 }
 
 export type EventName = keyof AnalyticsEvents;
