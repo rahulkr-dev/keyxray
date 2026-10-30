@@ -9,6 +9,7 @@ import {
 	practiceInsight,
 	practisedToday,
 	reviewDrill,
+	weakPairWeights,
 	type PracticePlan
 } from './plan';
 
@@ -60,6 +61,18 @@ describe('planPractice', () => {
 
 		expect(plan.polishing).toBe(true);
 		expect(plan.targets).toHaveLength(3);
+	});
+});
+
+describe('weakPairWeights', () => {
+	it('weighs weak pairs by their extra cost and always counts the targets', () => {
+		const plan = planPractice([stored(TEXT, slowOu)], [], NOW)!;
+		const weights = weakPairWeights(plan);
+
+		expect(weights.get('ou')).toBeCloseTo(plan.profile.bigrams[0].score - 1);
+
+		const polishing = planPractice([stored(`${TEXT} ${TEXT}`, even)], [], NOW)!;
+		expect([...weakPairWeights(polishing).values()]).toEqual([0.25, 0.25, 0.25]);
 	});
 });
 

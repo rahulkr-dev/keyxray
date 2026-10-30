@@ -6,6 +6,7 @@ import {
 	MIN_ATTEMPTS,
 	randomWords,
 	scheduleReview,
+	weakBigrams,
 	type BigramProfile,
 	type BigramStat,
 	type KeystrokeEvent,
@@ -100,6 +101,21 @@ export function planPractice(
 		.slice(0, 3)
 		.map((b) => b.bigram);
 	return { profile, targets: slowest, polishing: true, ...approach };
+}
+
+/** Today's targets always count for at least this much when picking a passage. */
+const MIN_TARGET_WEIGHT = 0.25;
+
+/**
+ * How much each weak pair should count when looking for passages that exercise it:
+ * the extra cost it carries over a typical pair. Today's targets always count.
+ */
+export function weakPairWeights(plan: PracticePlan): Map<string, number> {
+	const weights = new Map(weakBigrams(plan.profile).map((b) => [b.bigram, b.score - 1]));
+	for (const target of plan.targets) {
+		weights.set(target, Math.max(weights.get(target) ?? 0, MIN_TARGET_WEIGHT));
+	}
+	return weights;
 }
 
 export const warmupText = (random: () => number) =>

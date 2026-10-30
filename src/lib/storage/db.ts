@@ -14,7 +14,14 @@ export type DrillProtocol = 'targeted' | 'accuracy' | 'paced';
 /** Where a session's text came from. */
 export type SessionSource =
 	| { kind: 'words' }
-	| { kind: 'book'; book: string; story: string; part: number }
+	| {
+			kind: 'book';
+			book: string;
+			story: string;
+			part: number;
+			/** Picked by practice for the typist's weak pairs, outside their reading order. */
+			adaptive?: boolean;
+	  }
 	| { kind: 'practice'; step: PracticeStep; targets?: string[]; protocol?: DrillProtocol }
 	/** A rerun of a test's text against the replay of an earlier run, `ghost`. */
 	| { kind: 'race'; ghost: string }

@@ -9,7 +9,7 @@
 		type RichText as Rich,
 		type SessionStats
 	} from '#lib/engine/index.ts';
-	import { FIRST_BOOK_SLUG, typingText } from '#lib/library/books.ts';
+	import { typingText } from '#lib/library/books.ts';
 	import { lastReadBook, markCompleted } from '#lib/library/progress.ts';
 	import { loadLayout } from '#lib/preferences.ts';
 	import type { PracticeStep } from '#lib/storage/db.ts';
@@ -28,12 +28,13 @@
 		practisedToday,
 		reviewDrill,
 		warmupText,
+		weakPairWeights,
 		type PracticeInsight,
 		type PracticePlan,
 		type TargetResult
 	} from './plan.ts';
 	import OtherModes from './OtherModes.svelte';
-	import { loadNextPassage, type Passage } from './passage.ts';
+	import { loadAdaptivePassage, loadNextPassage, type Passage } from './passage.ts';
 
 	type StepId = PracticeStep | 'passage';
 	interface Step {
@@ -90,7 +91,12 @@
 						{
 							id: 'passage' as const,
 							title: 'Passage',
-							description: [`${passage.bookTitle}: ${passage.storyTitle}, part ${passage.ref.part}`]
+							description: [
+								...(passage.pickedFor
+									? ['Picked for your ', ...codes(passage.pickedFor), ': ']
+									: []),
+								`${passage.bookTitle}, ${passage.storyTitle}, part ${passage.ref.part}`
+							]
 						}
 					]
 				: []),
@@ -101,11 +107,15 @@
 
 	onMount(async () => {
 		const [sessions, stored] = await Promise.all([loadSessions(), loadReviews()]);
-		// The passage carries on with whichever book was read last.
-		passage = await loadNextPassage(lastReadBook(sessions) ?? FIRST_BOOK_SLUG);
 		const now = Date.now();
 		reviews = stored;
 		plan = planPractice(sessions, stored, now);
+		// The passage carries on with the book being read. With none in progress, practice
+		// picks the part of the library richest in the typist's weak pairs.
+		const reading = lastReadBook(sessions);
+		passage =
+			(reading ? await loadNextPassage(reading) : null) ??
+			(plan ? await loadAdaptivePassage(weakPairWeights(plan)) : null);
 		doneToday = practisedToday(sessions, now);
 		firstPractice = !sessions.some((s) => s.source.kind === 'practice');
 		phase = plan ? 'intro' : 'empty';
@@ -169,11 +179,17 @@
 		});
 
 		if (id === 'passage' && passage) {
-			markCompleted(passage.book, passage.ref);
+			// A passage picked from outside the reading order leaves the bookmark alone.
+			if (!passage.pickedFor) markCompleted(passage.book, passage.ref);
 			saveTypingTest(finished, {
 				mode: 'reading',
 				layout,
-				source: { kind: 'book', book: passage.book, ...passage.ref }
+				source: {
+					kind: 'book',
+					book: passage.book,
+					...passage.ref,
+					...(passage.pickedFor ? { adaptive: true } : {})
+				}
 			});
 		} else if (id !== 'passage') {
 			saveTypingTest(finished, {
