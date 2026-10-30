@@ -1,4 +1,4 @@
-# keyxray
+<h1><img src="static/logo.svg" alt="keyxray" height="48"></h1>
 
 A touch-typing coach for typists stuck on a plateau. A 60-second test produces a **Keyboard X-Ray**: which keys, letter pairs and fingers slow you down. Daily practice drills what the X-Ray finds, and a library of ten classics lets you type real books in five-minute parts.
 
@@ -44,3 +44,12 @@ node scripts/build-books.ts path/to/gutenberg-texts
 ```
 
 The output is deterministic, so unchanged sources produce no diff.
+
+## Rebuilding the logo
+
+The logo's geometry lives in `src/lib/logo.ts`. After changing it, regenerate the favicon, the standalone SVGs and the link-preview image:
+
+```sh
+node scripts/build-logo.ts
+node scripts/build-og-image.ts
+```

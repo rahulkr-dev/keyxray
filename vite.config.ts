@@ -17,7 +17,15 @@ export default defineConfig({
 				// once the library's hundreds of JSON files are counted, so books go as one rule.
 				routes: {
 					include: ['/*'],
-					exclude: ['<build>', '<prerendered>', '/books/*', '/og.png', '/robots.txt']
+					exclude: [
+						'<build>',
+						'<prerendered>',
+						'/books/*',
+						'/og.png',
+						'/logo.svg',
+						'/logo-mark.svg',
+						'/robots.txt'
+					]
 				}
 			})
 		})
