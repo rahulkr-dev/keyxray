@@ -1,10 +1,13 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { track } from '#lib/analytics/index.ts';
 	import type { UserText } from '#lib/storage/db.ts';
 	import { saveText } from '#lib/storage/texts.ts';
 	import { chaptersFromPlainText, prepareChapters, type RawChapter } from './prepare.ts';
+	/** Books and plain text files up to this size are read; larger ones are refused. */
+	const MAX_FILE_BYTES = 20 * 1024 * 1024;
 	import { titleFromText } from './texts.ts';
 
 	const id = $props.id();
@@ -13,6 +16,10 @@
 	let pasted = $state('');
 	let error = $state('');
 	let busy = $state(false);
+	// Adding works only once the page is live; before then the controls stay disabled
+	// rather than silently dropping a submission or a chosen file.
+	let ready = $state(false);
+	onMount(() => (ready = true));
 
 	/** Prepares, saves and opens a text. */
 	async function add(chapters: RawChapter[], name: string, origin: UserText['origin']) {
@@ -32,6 +39,37 @@
 			parts: stories.reduce((sum, s) => sum + s.parts.length, 0)
 		});
 		await goto(resolve('/texts/[id]', { id: saved.id }));
+	}
+
+	async function addFile(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		input.value = '';
+		if (!file) return;
+		error = '';
+		if (file.size > MAX_FILE_BYTES) {
+			error = 'That file is too large. Files up to 20 MB can be added.';
+			return;
+		}
+		busy = true;
+		try {
+			if (/\.epub$/i.test(file.name)) {
+				// Loaded only when needed, as most visits never add a book.
+				const { readEpub } = await import('./epub.ts');
+				const book = readEpub(new Uint8Array(await file.arrayBuffer()));
+				const name = title.trim() || book.title;
+				await add(book.chapters, name, { kind: 'file', name: file.name });
+			} else {
+				const name = title.trim() || file.name.replace(/\.[^.]+$/, '');
+				await add(chaptersFromPlainText(await file.text(), name), name, {
+					kind: 'file',
+					name: file.name
+				});
+			}
+		} catch {
+			error = 'That file couldn’t be read. EPUB books without DRM and plain text files work.';
+		}
+		busy = false;
 	}
 
 	async function addPasted(event: SubmitEvent) {
@@ -69,13 +107,27 @@
 	{#if error}
 		<p role="alert" class="text-sm text-error">{error}</p>
 	{/if}
-	<div>
+	<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
 		<button
 			type="submit"
-			disabled={busy}
+			disabled={busy || !ready}
 			class="rounded-md bg-ink px-5 py-2 text-sm font-medium text-paper transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
 		>
 			Add text
 		</button>
+		<span class="text-sm text-subtle">or</span>
+		<label
+			class="cursor-pointer rounded-md bg-surface px-4 py-2 text-sm font-medium transition-opacity focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent hover:opacity-85"
+		>
+			Choose a file
+			<input
+				type="file"
+				accept=".epub,.txt,application/epub+zip,text/plain"
+				class="sr-only"
+				disabled={busy || !ready}
+				onchange={addFile}
+			/>
+		</label>
+		<span class="text-xs text-muted">EPUB book or .txt file</span>
 	</div>
 </form>

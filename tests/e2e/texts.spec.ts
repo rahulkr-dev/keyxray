@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { strToU8, zipSync } from 'fflate';
 import { completePart } from './helpers';
 
 const PARAGRAPH =
@@ -10,6 +11,7 @@ test('a pasted text can be typed like a book and removed', async ({ page }) => {
 
 	await page.getByLabel(/^Title/).fill('My notes');
 	await page.getByLabel('Text').fill(`${PARAGRAPH}\n\n${PARAGRAPH}\n\n${PARAGRAPH}`);
+	await expect(page.getByRole('button', { name: 'Add text' })).toBeEnabled();
 	await page.getByRole('button', { name: 'Add text' }).click();
 
 	await expect(page.getByRole('heading', { name: 'My notes' })).toBeVisible();
@@ -20,4 +22,47 @@ test('a pasted text can be typed like a book and removed', async ({ page }) => {
 	await expect(page.getByText('1 of 1 parts typed')).toBeVisible();
 	await page.getByRole('button', { name: 'Remove My notes' }).click();
 	await expect(page.getByText('My notes')).toHaveCount(0);
+});
+
+/** A two-chapter EPUB, as an e-book shop would supply one. */
+function makeEpub(): Buffer {
+	const chapter = (title: string) => `<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml"><head><title>${title}</title></head>
+<body><h1>${title}</h1><p>${PARAGRAPH}</p><p>${PARAGRAPH}</p><p>${PARAGRAPH}</p></body></html>`;
+	const files = {
+		mimetype: strToU8('application/epub+zip'),
+		'META-INF/container.xml': strToU8(`<?xml version="1.0"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+<rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>
+</container>`),
+		'OEBPS/content.opf': strToU8(`<?xml version="1.0"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>A Small Book</dc:title></metadata>
+<manifest>
+<item id="one" href="text/one.xhtml" media-type="application/xhtml+xml"/>
+<item id="two" href="text/two.xhtml" media-type="application/xhtml+xml"/>
+</manifest>
+<spine><itemref idref="one"/><itemref idref="two"/></spine>
+</package>`),
+		'OEBPS/text/one.xhtml': strToU8(chapter('The Beginning')),
+		'OEBPS/text/two.xhtml': strToU8(chapter('The End of It'))
+	};
+	return Buffer.from(zipSync(files));
+}
+
+test('an EPUB is added with its title and chapters', async ({ page }) => {
+	await page.goto('/texts');
+	const file = page.getByLabel('Choose a file');
+	await expect(file).toBeEnabled();
+	await file.setInputFiles({
+		name: 'small-book.epub',
+		mimeType: 'application/epub+zip',
+		buffer: makeEpub()
+	});
+
+	await expect(page.getByRole('heading', { name: 'A Small Book' })).toBeVisible();
+	await expect(page.getByRole('link', { name: /The Beginning/ })).toBeVisible();
+	await page.getByRole('link', { name: /The End of It/ }).click();
+	await expect(page.getByRole('heading', { name: 'The End of It' })).toBeVisible();
+	await expect(page.locator('.char').first()).toHaveText('T');
 });
