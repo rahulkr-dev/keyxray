@@ -13,7 +13,7 @@
 
 <main class="flex flex-col gap-6 pb-24">
 	<!-- A fresh reader per part, so moving on starts a new typing session. -->
-	{#key partKey(data.ref)}
+	{#key `${data.book.slug}/${partKey(data.ref)}`}
 		<PartReader
 			book={data.book}
 			story={data.story}

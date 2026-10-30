@@ -3,8 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { track } from '#lib/analytics/index.ts';
 	import type { Review, RichText as Rich, SessionStats } from '#lib/engine/index.ts';
-	import { typingText } from '#lib/library/books.ts';
-	import { markCompleted } from '#lib/library/progress.ts';
+	import { FIRST_BOOK_SLUG, typingText } from '#lib/library/books.ts';
+	import { lastReadBook, markCompleted } from '#lib/library/progress.ts';
 	import { loadLayout } from '#lib/preferences.ts';
 	import type { PracticeStep } from '#lib/storage/db.ts';
 	import { loadReviews, saveReviews } from '#lib/storage/reviews.ts';
@@ -68,7 +68,7 @@
 						{
 							id: 'passage' as const,
 							title: 'Passage',
-							description: [`${passage.storyTitle}, part ${passage.ref.part}`]
+							description: [`${passage.bookTitle}: ${passage.storyTitle}, part ${passage.ref.part}`]
 						}
 					]
 				: []),
@@ -78,12 +78,9 @@
 	const step = $derived(steps[current]);
 
 	onMount(async () => {
-		const [sessions, stored, next] = await Promise.all([
-			loadSessions(),
-			loadReviews(),
-			loadNextPassage()
-		]);
-		passage = next;
+		const [sessions, stored] = await Promise.all([loadSessions(), loadReviews()]);
+		// The passage carries on with whichever book was read last.
+		passage = await loadNextPassage(lastReadBook(sessions) ?? FIRST_BOOK_SLUG);
 		const now = Date.now();
 		reviews = stored;
 		plan = planPractice(sessions, stored, now);

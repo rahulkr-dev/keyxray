@@ -30,6 +30,6 @@ test('a full practice runs warm-up, drill, passage and check', async ({ page }) 
 	expect(modes.sort()).toEqual(['drill', 'reading', 'test', 'test', 'warmup']);
 
 	// The passage counts as reading the book.
-	await page.goto('/read');
+	await page.goto('/read/adventures-of-sherlock-holmes');
 	await expect(page.getByText('1 of 382 parts typed')).toBeVisible();
 });

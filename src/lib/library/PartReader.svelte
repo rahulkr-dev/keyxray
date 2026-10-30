@@ -39,14 +39,19 @@
 	let summary = $state<HTMLElement>();
 
 	const progress = $derived(test.cursor / test.chars.length);
+	const contentsHref = $derived(resolve('/read/[book]', { book: book.slug }));
 	const nextHref = $derived(
 		next
-			? resolve('/read/[story]/[part]', { story: next.story, part: String(next.part) })
-			: resolve('/read')
+			? resolve('/read/[book]/[story]/[part]', {
+					book: book.slug,
+					story: next.story,
+					part: String(next.part)
+				})
+			: contentsHref
 	);
 
 	$effect(() => {
-		const position = { story: ref.story, part: ref.part, book_part: bookPart };
+		const position = { book: book.slug, story: ref.story, part: ref.part, book_part: bookPart };
 		if (test.phase === 'running') track('part_started', position);
 		if (test.phase !== 'finished' || !test.stats) return;
 		markCompleted(book.slug, ref);
@@ -100,7 +105,7 @@
 
 <article class="mx-auto flex w-full max-w-[42rem] flex-col gap-8">
 	<header class="flex flex-col gap-1">
-		<a href={resolve('/read')} class="text-sm text-subtle hover:text-ink">← {book.title}</a>
+		<a href={contentsHref} class="text-sm text-subtle hover:text-ink">← {book.title}</a>
 		<h1 class="font-serif text-2xl font-semibold sm:text-3xl">{story.title}</h1>
 		<p class="text-sm text-muted">Part {ref.part} of {story.parts}</p>
 	</header>
@@ -162,7 +167,7 @@
 					{next ? 'Continue' : 'Back to the book'}
 				</a>
 				{#if next}
-					<a href={resolve('/read')} class="text-sm text-subtle hover:text-ink">Back to contents</a>
+					<a href={contentsHref} class="text-sm text-subtle hover:text-ink">Back to contents</a>
 				{/if}
 				<span class="text-xs text-muted">or press <kbd class="font-mono">enter</kbd></span>
 			</div>

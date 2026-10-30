@@ -22,7 +22,7 @@
 		},
 		{
 			href: resolve('/read'),
-			label: 'Read a book',
+			label: 'Library',
 			active: (path: string) => path.startsWith(resolve('/read'))
 		}
 	];

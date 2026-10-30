@@ -16,9 +16,17 @@ export interface AnalyticsEvents {
 	xray_share_opened: { insight: string };
 	xray_shared: { method: 'share' | 'copy' | 'download' };
 	email_submitted: { source: string; outcome: 'joined' | 'already' | 'unavailable' | 'error' };
-	book_viewed: { parts_completed: number };
-	part_started: { story: string; part: number; book_part: number };
-	part_completed: { story: string; part: number; book_part: number; wpm: number; accuracy: number };
+	library_viewed: { books_started: number; books_finished: number };
+	book_viewed: { book: string; parts_completed: number };
+	part_started: { book: string; story: string; part: number; book_part: number };
+	part_completed: {
+		book: string;
+		story: string;
+		part: number;
+		book_part: number;
+		wpm: number;
+		accuracy: number;
+	};
 	/** Activation is `test_completed` followed by a first `practice_completed`. */
 	practice_started: { targets: number; polishing: boolean; has_passage: boolean };
 	practice_step_completed: { step: string; wpm: number; accuracy: number };

@@ -1,31 +1,19 @@
 import { error } from '@sveltejs/kit';
-import {
-	bookUrl,
-	FREE_BOOK_SLUG,
-	nextPart,
-	storyUrl,
-	type Book,
-	type Story
-} from '#lib/library/books.ts';
+import { nextPart } from '#lib/library/books.ts';
+import { loadBook, loadStory } from '#lib/library/load.ts';
 import type { PageLoad } from './$types';
 
 const PREVIEW_WORDS = 16;
 
 export const load: PageLoad = async ({ params, fetch }) => {
-	const bookResponse = await fetch(bookUrl(FREE_BOOK_SLUG));
-	if (!bookResponse.ok) error(500, 'The book could not be loaded.');
-	const book = (await bookResponse.json()) as Book;
+	const book = await loadBook(fetch, params.book);
 
-	// Only known slugs reach the fetch, so the URL can't point anywhere else.
 	const summary = book.stories.find((s) => s.slug === params.story);
 	const number = Number(params.part);
 	if (!summary || !Number.isInteger(number) || number < 1 || number > summary.parts) {
 		error(404, 'That part of the book doesn’t exist.');
 	}
-
-	const storyResponse = await fetch(storyUrl(book.slug, summary.slug));
-	if (!storyResponse.ok) error(500, 'The story could not be loaded.');
-	const story = (await storyResponse.json()) as Story;
+	const story = await loadStory(fetch, book, summary.slug);
 
 	const ref = { story: story.slug, part: number };
 	const next = nextPart(book, ref);

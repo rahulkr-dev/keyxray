@@ -1,3 +1,4 @@
+import type { StoredSession } from '#lib/storage/db.ts';
 import { partKey, type PartRef } from './books.ts';
 
 /** Reading progress for one book, kept in this browser until accounts exist. */
@@ -34,4 +35,10 @@ export function markCompleted(book: string, ref: PartRef): ReadingProgress {
 		// Progress just won't persist in this browser.
 	}
 	return next;
+}
+
+/** The book of the latest reading session, from sessions ordered oldest first. */
+export function lastReadBook(sessions: readonly StoredSession[]): string | null {
+	const source = sessions.findLast((s) => s.source.kind === 'book')?.source;
+	return source?.kind === 'book' ? source.book : null;
 }

@@ -30,12 +30,20 @@ const states: [string, (page: Page) => Promise<void>][] = [
 			await expect(page.getByRole('dialog').getByRole('img')).toBeVisible();
 		}
 	],
-	['book contents', (page) => page.goto('/read').then(() => undefined)],
-	['reading a part', (page) => page.goto('/read/a-scandal-in-bohemia/1').then(() => undefined)],
+	['library', (page) => page.goto('/read').then(() => undefined)],
+	[
+		'book contents',
+		(page) => page.goto('/read/adventures-of-sherlock-holmes').then(() => undefined)
+	],
+	[
+		'reading a part',
+		(page) =>
+			page.goto('/read/adventures-of-sherlock-holmes/a-scandal-in-bohemia/1').then(() => undefined)
+	],
 	[
 		'finished part',
 		async (page) => {
-			await page.goto('/read/a-scandal-in-bohemia/1');
+			await page.goto('/read/adventures-of-sherlock-holmes/a-scandal-in-bohemia/1');
 			await completePart(page);
 		}
 	],
@@ -111,7 +119,8 @@ test('pages reflow at 320px wide without sideways scrolling', async ({ page }) =
 	for (const path of [
 		'/',
 		'/read',
-		'/read/a-scandal-in-bohemia/1',
+		'/read/adventures-of-sherlock-holmes',
+		'/read/adventures-of-sherlock-holmes/a-scandal-in-bohemia/1',
 		'/practice',
 		'/progress',
 		'/waitlist'

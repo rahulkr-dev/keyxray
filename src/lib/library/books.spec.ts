@@ -6,6 +6,7 @@ const book: Book = {
 	title: 'Test',
 	author: 'A. Writer',
 	year: 1900,
+	blurb: '',
 	note: '',
 	stories: [
 		{ number: 1, slug: 'first', title: 'First', parts: 2, words: 500 },

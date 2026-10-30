@@ -14,7 +14,7 @@ describe('createAnalytics', () => {
 		const track = createAnalytics(() => new Promise((r) => (resolve = r)));
 
 		track('test_started', { layout: 'qwerty' });
-		track('book_viewed', { parts_completed: 2 });
+		track('book_viewed', { book: 'test', parts_completed: 2 });
 		expect(captured).toEqual([]);
 
 		resolve(client);
