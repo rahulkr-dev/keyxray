@@ -17,6 +17,11 @@ export interface KeystrokeEvent {
  * Framework-agnostic state for typing one text. The UI feeds it keystrokes with
  * their event timestamps; it tracks per-character state and keeps the raw log.
  */
+export interface TypingSessionOptions {
+	/** A wrong character holds the cursor in place until the right one is typed. */
+	stopOnError?: boolean;
+}
+
 export class TypingSession {
 	readonly text: string;
 	/** `text` split into characters (code points), which is what the indices refer to. */
@@ -26,9 +31,11 @@ export class TypingSession {
 	readonly #everWrong: boolean[];
 	#cursor = 0;
 	#startStamp: number | null = null;
+	readonly #stopOnError: boolean;
 
-	constructor(text: string) {
+	constructor(text: string, { stopOnError = false }: TypingSessionOptions = {}) {
 		this.text = text;
+		this.#stopOnError = stopOnError;
 		this.chars = Array.from(text);
 		this.#states = this.chars.map(() => 'pending');
 		this.#everWrong = this.chars.map(() => false);
@@ -56,8 +63,9 @@ export class TypingSession {
 	}
 
 	/**
-	 * Records a typed character. Wrong characters still advance the cursor.
-	 * Returns the index that changed, or `null` if the input was ignored.
+	 * Records a typed character. Wrong characters still advance the cursor, unless the
+	 * session stops on errors. Returns the index that changed, or `null` if the input
+	 * was ignored.
 	 */
 	type(key: string, code: string, stamp: number): number | null {
 		if (this.finished || [...key].length !== 1) return null;
@@ -75,7 +83,7 @@ export class TypingSession {
 		}
 
 		this.log.push({ t: stamp - this.#startStamp, code, key, expected, index, kind: 'char' });
-		this.#cursor++;
+		if (correct || !this.#stopOnError) this.#cursor++;
 		return index;
 	}
 

@@ -20,6 +20,8 @@ export interface TypingTestOptions {
 	makeText?: () => string;
 	/** Clock on the same timeline as `KeyboardEvent.timeStamp`. */
 	now?: () => number;
+	/** A wrong character holds the cursor until it is fixed. */
+	stopOnError?: boolean;
 }
 
 /**
@@ -40,13 +42,16 @@ export class TypingTest {
 	#timer: ReturnType<typeof setInterval> | undefined;
 	readonly #makeText: () => string;
 	readonly #now: () => number;
+	readonly #stopOnError: boolean;
 
 	constructor({
 		durationMs = TEST_DURATION_MS,
 		makeText = () => randomWords(WORD_COUNT).join(' '),
-		now = () => performance.now()
+		now = () => performance.now(),
+		stopOnError = false
 	}: TypingTestOptions = {}) {
 		this.durationMs = durationMs;
+		this.#stopOnError = stopOnError;
 		this.#makeText = makeText;
 		this.#now = now;
 		this.restart();
@@ -64,7 +69,7 @@ export class TypingTest {
 
 	restart(): void {
 		this.#stopTimer();
-		this.#session = new TypingSession(this.#makeText());
+		this.#session = new TypingSession(this.#makeText(), { stopOnError: this.#stopOnError });
 		this.chars = this.#session.chars;
 		this.states = [...this.#session.states];
 		this.cursor = 0;

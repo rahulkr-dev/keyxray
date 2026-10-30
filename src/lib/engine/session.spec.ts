@@ -29,6 +29,15 @@ describe('TypingSession', () => {
 		expect(session.log.filter((e) => e.kind === 'backspace')).toHaveLength(1);
 	});
 
+	it('can hold the cursor on a mistake until it is fixed', () => {
+		const session = new TypingSession('cat', { stopOnError: true });
+		typeInto(session, 'cxxat');
+
+		expect(session.states).toEqual(['correct', 'corrected', 'correct']);
+		expect(session.finished).toBe(true);
+		expect(session.log.filter((e) => e.key !== e.expected)).toHaveLength(2);
+	});
+
 	it('resets a backspaced character to pending', () => {
 		const session = new TypingSession('cat');
 		typeInto(session, 'ca\b');
