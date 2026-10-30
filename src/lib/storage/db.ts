@@ -3,7 +3,7 @@ import type { KeystrokeEvent, LayoutId, Review, SessionStats } from '#lib/engine
 import type { Story } from '#lib/library/books.ts';
 
 export type SessionMode =
-	'test' | 'reading' | 'warmup' | 'drill' | 'race' | 'rhythm' | 'code' | 'language';
+	'test' | 'reading' | 'warmup' | 'drill' | 'race' | 'rhythm' | 'code' | 'language' | 'switch';
 
 export type PracticeStep = 'warmup' | 'drill' | 'check';
 
@@ -29,6 +29,8 @@ export type SessionSource =
 	| { kind: 'race'; ghost: string }
 	/** A part of a text the typist imported. */
 	| { kind: 'text'; text: string; story: string; part: number }
+	/** A lesson of a layout-switch program, on day `day`. */
+	| { kind: 'switch'; layout: LayoutId; day: number }
 	/** A graded passage in a language the typist is learning. */
 	| { kind: 'language'; language: string; passage: string }
 	/** Code: a built-in snippet in `language`, or the typist's own pasted code. */

@@ -93,6 +93,7 @@ const states: [string, (page: Page) => Promise<void>][] = [
 	['code', (page) => page.goto('/code').then(() => undefined)],
 	['your texts', (page) => page.goto('/texts').then(() => undefined)],
 	['languages', (page) => page.goto('/languages').then(() => undefined)],
+	['switch layouts', (page) => page.goto('/switch').then(() => undefined)],
 	['not found', (page) => page.goto('/read/nope/1').then(() => undefined)]
 ];
 
@@ -145,7 +146,8 @@ test('pages reflow at 320px wide without sideways scrolling', async ({ page }) =
 		'/rhythm',
 		'/code',
 		'/texts',
-		'/languages'
+		'/languages',
+		'/switch'
 	]) {
 		await page.goto(path);
 		const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);

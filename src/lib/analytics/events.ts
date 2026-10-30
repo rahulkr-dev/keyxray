@@ -40,6 +40,8 @@ export interface AnalyticsEvents {
 	race_started: Record<string, never>;
 	race_finished: { won: boolean; margin_wpm: number };
 	code_completed: { language: string; wpm: number; accuracy: number };
+	switch_started: { layout: string; translate: boolean };
+	switch_lesson_completed: { layout: string; day: number; wpm: number; accuracy: number };
 	language_completed: {
 		language: string;
 		passage: string;

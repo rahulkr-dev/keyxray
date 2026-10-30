@@ -73,9 +73,17 @@ export function chooseProtocol(
 	return { protocol: next, switched: true };
 }
 
-/** The typist's recent typing: their latest sessions' letter pairs and typical pace. */
+/**
+ * The typist's recent typing: their latest sessions' letter pairs and typical pace.
+ * Lessons on a layout they're switching to are left out; that's another keyboard.
+ */
 export const recentProfile = (sessions: readonly StoredSession[]) =>
-	bigramProfile(sessions.slice(-RECENT_SESSIONS).map((s) => s.log));
+	bigramProfile(
+		sessions
+			.filter((s) => s.mode !== 'switch')
+			.slice(-RECENT_SESSIONS)
+			.map((s) => s.log)
+	);
 
 /**
  * Plans today's practice from stored sessions and the review schedule. Returns `null`

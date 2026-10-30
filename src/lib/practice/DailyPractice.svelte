@@ -256,6 +256,7 @@
 			>Take the typing test</a
 		>
 	</section>
+	<div class="mt-12 max-w-2xl"><OtherModes /></div>
 {:else if phase === 'intro' && plan}
 	<section class="flex max-w-2xl flex-col gap-8 pt-6">
 		<header class="flex flex-col gap-3">

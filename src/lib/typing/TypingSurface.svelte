@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import type { Layout } from '#lib/engine/index.ts';
 	import type { TypingTest } from './test.svelte';
 
 	let {
@@ -8,7 +9,8 @@
 		paragraphStarts = [0],
 		label = 'Typing test: type the words shown',
 		ghost = null,
-		wordTitle
+		wordTitle,
+		remap
 	}: {
 		test: TypingTest;
 		/**
@@ -24,6 +26,11 @@
 		ghost?: number | null;
 		/** A tooltip for each word, such as its translation, shown on hover. */
 		wordTitle?: (word: string) => string | undefined;
+		/**
+		 * Types each physical key as this layout would, whatever the computer is set to,
+		 * so a new layout can be learned before switching to it.
+		 */
+		remap?: Layout;
 	} = $props();
 
 	let input: HTMLInputElement;
@@ -157,6 +164,13 @@
 		}
 		// Leave browser shortcuts alone; AltGr reports as Ctrl+Alt, so let that through.
 		if (e.metaKey || (e.ctrlKey && !e.altKey)) return;
+
+		const remapped = remap && !e.altKey ? remap.charAt(e.code, e.shiftKey) : undefined;
+		if (remapped) {
+			e.preventDefault();
+			test.type(remapped, e.code, e.timeStamp);
+			return;
+		}
 
 		if ([...e.key].length === 1) {
 			e.preventDefault();

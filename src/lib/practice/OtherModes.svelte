@@ -18,6 +18,11 @@
 			description: 'Type beginner passages in Spanish or French, with every word translated.'
 		},
 		{
+			href: resolve('/switch'),
+			title: 'Switch layouts',
+			description: 'Learn Colemak or Dvorak in thirty short daily lessons.'
+		},
+		{
 			href: resolve('/race'),
 			title: 'Race your best',
 			description: 'Retype your fastest test against a replay of yourself.'
