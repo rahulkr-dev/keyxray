@@ -9,8 +9,8 @@ describe('transitions', () => {
 		typeInto(session, 'abc', 120);
 
 		expect(transitions(session.log)).toEqual([
-			{ from: 'a', to: 'b', error: false, ms: 120 },
-			{ from: 'b', to: 'c', error: false, ms: 120 }
+			{ from: 'a', to: 'b', at: 120, error: false, ms: 120 },
+			{ from: 'b', to: 'c', at: 240, error: false, ms: 120 }
 		]);
 	});
 
@@ -18,7 +18,9 @@ describe('transitions', () => {
 		const session = new TypingSession('abc');
 		typeInto(session, 'axc');
 
-		expect(transitions(session.log)).toEqual([{ from: 'a', to: 'b', error: true, ms: null }]);
+		expect(transitions(session.log)).toEqual([
+			{ from: 'a', to: 'b', at: 100, error: true, ms: null }
+		]);
 	});
 
 	it('skips characters retyped after a correction', () => {
