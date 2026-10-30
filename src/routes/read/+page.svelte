@@ -3,7 +3,6 @@
 	import { track } from '#lib/analytics/index.ts';
 	import { BRAND_NAME } from '#lib/brand.ts';
 	import PageMeta from '#lib/PageMeta.svelte';
-	import WaitlistForm from '#lib/WaitlistForm.svelte';
 	import { resolve } from '$app/paths';
 	import { continueFrom, type PartRef, type StorySummary } from '#lib/library/books.ts';
 	import { loadProgress, type ReadingProgress } from '#lib/library/progress.ts';
@@ -95,13 +94,17 @@
 		</ol>
 	</section>
 
-	<section class="flex max-w-2xl flex-col gap-3 rounded-xl bg-surface p-5 sm:p-6">
+	<section class="flex max-w-2xl flex-col items-start gap-3 rounded-xl bg-surface p-5 sm:p-6">
 		<h2 class="text-lg font-semibold">Want practice built around your mistakes?</h2>
 		<p class="text-sm leading-relaxed text-subtle">
-			We’re building a five-minute daily plan from your own typing: the keys and letter pairs that
-			slow you down, woven into passages like these. Leave your email to hear when it’s ready.
+			Daily practice drills the letter pairs that slow you down, using real words, then carries on
+			with this book. It takes about seven minutes.
 		</p>
-		<WaitlistForm source="read" />
+		<a
+			href={resolve('/practice')}
+			class="mt-1 rounded-md bg-ink px-5 py-2 text-sm font-medium text-paper transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+			>Start today’s practice</a
+		>
 	</section>
 
 	<p class="max-w-2xl text-xs leading-relaxed text-muted">{book.note}</p>

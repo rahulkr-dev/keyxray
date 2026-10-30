@@ -11,6 +11,11 @@
 	const links = [
 		{ href: resolve('/'), label: 'Typing test', active: (path: string) => path === resolve('/') },
 		{
+			href: resolve('/practice'),
+			label: 'Practice',
+			active: (path: string) => path.startsWith(resolve('/practice'))
+		},
+		{
 			href: resolve('/read'),
 			label: 'Read a book',
 			active: (path: string) => path.startsWith(resolve('/read'))

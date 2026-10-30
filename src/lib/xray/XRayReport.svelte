@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
 	import {
 		HESITATION_FACTOR,
 		type Layout,
@@ -8,7 +9,6 @@
 		type XRay
 	} from '#lib/engine/index.ts';
 	import ShareDialog from '#lib/share/ShareDialog.svelte';
-	import WaitlistForm from '#lib/WaitlistForm.svelte';
 	import FingerChart from './FingerChart.svelte';
 	import KeyboardHeatmap from './KeyboardHeatmap.svelte';
 	import RichText from './RichText.svelte';
@@ -160,13 +160,17 @@
 	{/if}
 
 	{#if xray}
-		<section class="flex flex-col gap-3 rounded-xl bg-surface p-5 sm:p-6">
-			<h2 class="text-lg font-semibold">Fix these weak spots, five minutes a day</h2>
+		<section class="flex flex-col items-start gap-3 rounded-xl bg-surface p-5 sm:p-6">
+			<h2 class="text-lg font-semibold">Fix these weak spots, a few minutes a day</h2>
 			<p class="max-w-2xl text-sm leading-relaxed text-subtle">
-				We’re building a daily plan that drills exactly the keys, letter pairs and fingers in your
-				X-Ray, with real words and passages. Leave your email and we’ll tell you when it’s ready.
+				Your daily practice drills the slowest letter pairs in this X-Ray with real words, then puts
+				them to work in a passage and ends with a quick check. It takes about seven minutes.
 			</p>
-			<div class="max-w-lg"><WaitlistForm source="xray" /></div>
+			<a
+				href={resolve('/practice')}
+				class="mt-1 rounded-md bg-ink px-5 py-2 text-sm font-medium text-paper transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+				>Start today’s practice</a
+			>
 		</section>
 	{/if}
 

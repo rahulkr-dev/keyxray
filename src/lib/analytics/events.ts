@@ -1,6 +1,6 @@
 /**
- * Every event the app records, with its properties. These map to the Phase 0 exit
- * criteria in docs/product/roadmap.md. Never put an email address or typed text here.
+ * Every event the app records, with its properties. These map to the exit criteria in
+ * docs/product/roadmap.md. Never put an email address or typed text here.
  */
 export interface AnalyticsEvents {
 	test_started: { layout: string };
@@ -19,6 +19,10 @@ export interface AnalyticsEvents {
 	book_viewed: { parts_completed: number };
 	part_started: { story: string; part: number; book_part: number };
 	part_completed: { story: string; part: number; book_part: number; wpm: number; accuracy: number };
+	/** Activation is `test_completed` followed by a first `practice_completed`. */
+	practice_started: { targets: number; polishing: boolean; has_passage: boolean };
+	practice_step_completed: { step: string; wpm: number; accuracy: number };
+	practice_completed: { improved: boolean; first: boolean };
 }
 
 export type EventName = keyof AnalyticsEvents;

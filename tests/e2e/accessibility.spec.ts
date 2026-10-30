@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { completePart, completeTest } from './helpers';
+import { completePart, completeTest, shownText } from './helpers';
 
 // axe's results don't depend on the engine, so one browser is enough.
 test.skip(({ browserName }) => browserName !== 'chromium', 'Accessibility checks run in Chromium');
@@ -39,6 +39,25 @@ const states: [string, (page: Page) => Promise<void>][] = [
 			await completePart(page);
 		}
 	],
+	[
+		'practice plan',
+		async (page) => {
+			await completeTest(page);
+			await page.getByRole('link', { name: 'Start today’s practice' }).click();
+			await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
+		}
+	],
+	[
+		'practice drill',
+		async (page) => {
+			await completeTest(page);
+			await page.getByRole('link', { name: 'Start today’s practice' }).click();
+			await page.getByRole('button', { name: 'Start' }).click();
+			await page.keyboard.type(await shownText(page));
+			await expect(page.getByText('Warm-up done')).toBeVisible();
+		}
+	],
+	['practice before an X-Ray', (page) => page.goto('/practice').then(() => undefined)],
 	['waitlist', (page) => page.goto('/waitlist').then(() => undefined)],
 	['not found', (page) => page.goto('/read/nope/1').then(() => undefined)]
 ];
@@ -81,7 +100,7 @@ test('pages reflow at 320px wide without sideways scrolling', async ({ page }) =
 	await page.setViewportSize({ width: 320, height: 640 });
 	const overflowing: string[] = [];
 
-	for (const path of ['/', '/read', '/read/a-scandal-in-bohemia/1', '/waitlist']) {
+	for (const path of ['/', '/read', '/read/a-scandal-in-bohemia/1', '/practice', '/waitlist']) {
 		await page.goto(path);
 		const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
 		if (wide) overflowing.push(path);

@@ -8,17 +8,15 @@
 </script>
 
 <svelte:head>
-	<title>Get your daily typing plan · {BRAND_NAME}</title>
+	<title>Get updates · {BRAND_NAME}</title>
 </svelte:head>
 
 <main class="flex max-w-xl flex-col gap-4 pt-6 pb-24">
-	<p class="text-xs font-semibold tracking-widest text-accent uppercase">Coming soon</p>
-	<h1 class="text-3xl leading-snug font-semibold text-balance">
-		A daily plan that fixes your weak spots
-	</h1>
+	<p class="text-xs font-semibold tracking-widest text-accent uppercase">Get updates</p>
+	<h1 class="text-3xl leading-snug font-semibold text-balance">Hear when new things land</h1>
 	<p class="leading-relaxed text-subtle">
-		Five minutes a day of practice built from your own Keyboard X-Ray: the exact keys, letter pairs
-		and fingers that slow you down, drilled with real words and passages.
+		More books, new practice modes and syncing between devices are on the way. Leave your email and
+		we’ll let you know when they’re ready.
 	</p>
 	<div class="rounded-xl bg-surface p-5">
 		<WaitlistForm source="waitlist-page" initial={form} />

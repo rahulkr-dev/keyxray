@@ -4,12 +4,12 @@ import { expect, test } from '@playwright/test';
 // say sign-ups aren't open rather than pretend to save the address.
 
 test('the sign-up form reports that sign-ups are closed when unconfigured', async ({ page }) => {
-	await page.goto('/read');
+	await page.goto('/waitlist');
 	await page.getByLabel('Email address').fill('reader@example.com');
 	await page.getByRole('button', { name: 'Notify me' }).click();
 
 	await expect(page.getByRole('alert')).toHaveText(/Sign-ups aren’t open yet/);
-	await expect(page).toHaveURL(/\/read$/);
+	await expect(page).toHaveURL(/\/waitlist$/);
 });
 
 test('the sign-up form works without JavaScript', async ({ browser }) => {

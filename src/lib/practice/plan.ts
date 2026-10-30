@@ -103,11 +103,15 @@ function comesBack(review: Review, now: number): string {
 	return days <= 1 ? 'tomorrow' : `in ${days} days`;
 }
 
+export interface PracticeInsight {
+	title: RichText;
+	detail: RichText;
+	/** Whether any target got faster in the drill. */
+	improved: boolean;
+}
+
 /** The one finding to show at the end of practice. */
-export function practiceInsight(
-	results: readonly TargetResult[],
-	now: number
-): { title: RichText; detail: RichText } {
+export function practiceInsight(results: readonly TargetResult[], now: number): PracticeInsight {
 	const timed = results.filter((r) => r.before?.samples && r.after?.samples);
 	const improved = timed
 		.filter((r) => r.after!.meanMs < r.before!.meanMs)
@@ -129,7 +133,8 @@ export function practiceInsight(
 							? ' to make sure it sticks.'
 							: ', because it’s still slower than the rest.'
 					]
-				: ['Keep it up in tomorrow’s practice.']
+				: ['Keep it up in tomorrow’s practice.'],
+			improved: true
 		};
 	}
 
@@ -140,13 +145,15 @@ export function practiceInsight(
 			detail: [
 				'Movements like this take a few sessions to speed up. ',
 				slow.review ? `It comes back ${comesBack(slow.review, now)}.` : 'Keep at it tomorrow.'
-			]
+			],
+			improved: false
 		};
 	}
 
 	return {
 		title: ['Practice done for today'],
-		detail: ['Come back tomorrow for a new plan built from today’s typing.']
+		detail: ['Come back tomorrow for a new plan built from today’s typing.'],
+		improved: false
 	};
 }
 

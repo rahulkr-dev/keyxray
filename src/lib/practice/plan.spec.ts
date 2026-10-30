@@ -77,7 +77,8 @@ describe('reviewDrill and practiceInsight', () => {
 		expect(result.review).toMatchObject({ box: 1, dueAt: NOW + 2 * DAY });
 		expect(practiceInsight([result], NOW)).toEqual({
 			title: ['Your ', { code: 'ou' }, ' went from 300 ms to 100 ms'],
-			detail: ['It comes back ', 'in 2 days', ' to make sure it sticks.']
+			detail: ['It comes back ', 'in 2 days', ' to make sure it sticks.'],
+			improved: true
 		});
 	});
 
