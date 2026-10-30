@@ -38,6 +38,19 @@ describe('TypingSession', () => {
 		expect(session.log.filter((e) => e.key !== e.expected)).toHaveLength(2);
 	});
 
+	it('skips indentation after a newline when asked, and backspaces over it at once', () => {
+		const session = new TypingSession('if:\n    go', { autoIndent: true });
+		typeInto(session, 'if:\n');
+
+		expect(session.cursor).toBe(8);
+		expect(session.states.slice(3, 8)).toEqual(['correct', 'auto', 'auto', 'auto', 'auto']);
+
+		session.backspace('Backspace', 9999);
+		expect(session.cursor).toBe(3);
+		expect(session.states.slice(3, 8).every((s) => s === 'pending')).toBe(true);
+		expect(session.log.filter((e) => e.kind === 'backspace')).toHaveLength(1);
+	});
+
 	it('resets a backspaced character to pending', () => {
 		const session = new TypingSession('cat');
 		typeInto(session, 'ca\b');

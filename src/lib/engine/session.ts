@@ -1,4 +1,8 @@
-export type CharState = 'pending' | 'correct' | 'error' | 'corrected';
+/**
+ * `auto` marks indentation the session skipped on the typist's behalf after a newline,
+ * as an editor would; it counts as neither typed nor correct.
+ */
+export type CharState = 'pending' | 'correct' | 'error' | 'corrected' | 'auto';
 
 export interface KeystrokeEvent {
 	/** Milliseconds since the session's first keystroke. */
@@ -13,15 +17,19 @@ export interface KeystrokeEvent {
 	kind: 'char' | 'backspace';
 }
 
+export interface TypingSessionOptions {
+	/** A wrong character holds the cursor in place until the right one is typed. */
+	stopOnError?: boolean;
+	/** After a correct newline, the next line's indentation is skipped, as in an editor. */
+	autoIndent?: boolean;
+}
+
+const isIndent = (char: string) => char === ' ' || char === '\t';
+
 /**
  * Framework-agnostic state for typing one text. The UI feeds it keystrokes with
  * their event timestamps; it tracks per-character state and keeps the raw log.
  */
-export interface TypingSessionOptions {
-	/** A wrong character holds the cursor in place until the right one is typed. */
-	stopOnError?: boolean;
-}
-
 export class TypingSession {
 	readonly text: string;
 	/** `text` split into characters (code points), which is what the indices refer to. */
@@ -32,10 +40,15 @@ export class TypingSession {
 	#cursor = 0;
 	#startStamp: number | null = null;
 	readonly #stopOnError: boolean;
+	readonly #autoIndent: boolean;
 
-	constructor(text: string, { stopOnError = false }: TypingSessionOptions = {}) {
+	constructor(
+		text: string,
+		{ stopOnError = false, autoIndent = false }: TypingSessionOptions = {}
+	) {
 		this.text = text;
 		this.#stopOnError = stopOnError;
+		this.#autoIndent = autoIndent;
 		this.chars = Array.from(text);
 		this.#states = this.chars.map(() => 'pending');
 		this.#everWrong = this.chars.map(() => false);
@@ -84,13 +97,25 @@ export class TypingSession {
 
 		this.log.push({ t: stamp - this.#startStamp, code, key, expected, index, kind: 'char' });
 		if (correct || !this.#stopOnError) this.#cursor++;
+		if (correct && expected === '\n' && this.#autoIndent) {
+			while (this.#cursor < this.chars.length && isIndent(this.chars[this.#cursor])) {
+				this.#states[this.#cursor++] = 'auto';
+			}
+		}
 		return index;
 	}
 
-	/** Steps back one character. Returns the index that changed, or `null` if there was nothing to delete. */
+	/**
+	 * Steps back one character, taking any skipped indentation with it. Returns the
+	 * lowest index that changed, or `null` if there was nothing to delete.
+	 */
 	backspace(code: string, stamp: number): number | null {
 		if (this.#cursor === 0 || this.#startStamp === null) return null;
 
+		while (this.#cursor > 0 && this.#states[this.#cursor - 1] === 'auto') {
+			this.#states[--this.#cursor] = 'pending';
+		}
+		if (this.#cursor === 0) return 0;
 		const index = --this.#cursor;
 		this.#states[index] = 'pending';
 		this.log.push({

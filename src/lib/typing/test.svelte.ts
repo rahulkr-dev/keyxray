@@ -4,7 +4,8 @@ import {
 	TypingSession,
 	type CharState,
 	type KeystrokeEvent,
-	type SessionStats
+	type SessionStats,
+	type TypingSessionOptions
 } from '#lib/engine/index.ts';
 
 export const TEST_DURATION_MS = 60_000;
@@ -22,6 +23,8 @@ export interface TypingTestOptions {
 	now?: () => number;
 	/** A wrong character holds the cursor until it is fixed. */
 	stopOnError?: boolean;
+	/** Indentation after a newline is skipped, for code. */
+	autoIndent?: boolean;
 }
 
 /**
@@ -42,16 +45,17 @@ export class TypingTest {
 	#timer: ReturnType<typeof setInterval> | undefined;
 	readonly #makeText: () => string;
 	readonly #now: () => number;
-	readonly #stopOnError: boolean;
+	readonly #sessionOptions: TypingSessionOptions;
 
 	constructor({
 		durationMs = TEST_DURATION_MS,
 		makeText = () => randomWords(WORD_COUNT).join(' '),
 		now = () => performance.now(),
-		stopOnError = false
+		stopOnError = false,
+		autoIndent = false
 	}: TypingTestOptions = {}) {
 		this.durationMs = durationMs;
-		this.#stopOnError = stopOnError;
+		this.#sessionOptions = { stopOnError, autoIndent };
 		this.#makeText = makeText;
 		this.#now = now;
 		this.restart();
@@ -69,7 +73,7 @@ export class TypingTest {
 
 	restart(): void {
 		this.#stopTimer();
-		this.#session = new TypingSession(this.#makeText(), { stopOnError: this.#stopOnError });
+		this.#session = new TypingSession(this.#makeText(), this.#sessionOptions);
 		this.chars = this.#session.chars;
 		this.states = [...this.#session.states];
 		this.cursor = 0;
@@ -105,8 +109,10 @@ export class TypingTest {
 		this.#stopTimer();
 	}
 
-	#sync(index: number): void {
-		this.states[index] = this.#session.states[index];
+	/** Mirrors the session's states from `from` to the furthest cursor position, old or new. */
+	#sync(from: number): void {
+		const to = Math.min(Math.max(this.cursor, this.#session.cursor), this.chars.length - 1);
+		for (let i = from; i <= to; i++) this.states[i] = this.#session.states[i];
 		this.cursor = this.#session.cursor;
 	}
 

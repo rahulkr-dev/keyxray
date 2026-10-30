@@ -75,6 +75,19 @@ describe('TypingTest', () => {
 		expect(test.stats?.durationMs).toBe(100);
 	});
 
+	it('mirrors every state a keystroke changes, such as skipped indentation', () => {
+		const test = new TypingTest({
+			durationMs: null,
+			makeText: () => 'a\n  b',
+			now: () => clock,
+			autoIndent: true
+		});
+		typeInto(test, 'a\n');
+
+		expect(test.states).toEqual(['correct', 'correct', 'auto', 'auto', 'pending']);
+		expect(test.cursor).toBe(4);
+	});
+
 	it('deletes back to the start of the word', () => {
 		const test = makeTest('one two three');
 		typeInto(test, 'one tw');
