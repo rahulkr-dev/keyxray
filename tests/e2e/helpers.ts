@@ -1,8 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** The text currently shown in the typing surface. */
+/**
+ * The text currently shown in the typing surface, once it is ready for keystrokes.
+ * The text is rendered on the server, but keys pressed before the page hydrates are
+ * lost; the surface focuses its input once it is live.
+ */
 export async function shownText(page: Page): Promise<string> {
 	await expect(page.locator('.char').first()).toBeVisible();
+	await expect(page.locator('input[autocomplete="off"]')).toBeFocused();
 	return (await page.locator('.char').allTextContents()).join('');
 }
 
