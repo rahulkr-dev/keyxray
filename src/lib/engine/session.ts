@@ -22,14 +22,18 @@ export interface TypingSessionOptions {
 	stopOnError?: boolean;
 	/** After a correct newline, the next line's indentation is skipped, as in an editor. */
 	autoIndent?: boolean;
-	/** A letter typed without its accent (e for é) counts as correct. */
+	/** A letter typed without its accent (e for é), or ? for ¿, counts as correct. */
 	accentInsensitive?: boolean;
 }
 
 const isIndent = (char: string) => char === ' ' || char === '\t';
 
-/** A character without accents or other combining marks: é → e, ñ → n, ç → c. */
-const withoutAccent = (char: string) => char.normalize('NFD').replace(/\p{M}/gu, '');
+/**
+ * A character without accents or other combining marks (é → e, ñ → n, ç → c), and
+ * Spanish inverted marks turned upright (¿ → ?).
+ */
+export const withoutAccent = (char: string) =>
+	char.normalize('NFD').replace(/\p{M}/gu, '').replace('¿', '?').replace('¡', '!');
 
 /**
  * Framework-agnostic state for typing one text. The UI feeds it keystrokes with
@@ -81,6 +85,10 @@ export class TypingSession {
 		return this.#states;
 	}
 
+	/** Whether `key` counts as typing `expected` under this session's options. */
+	matches = (key: string, expected: string): boolean =>
+		key === expected || (this.#accentInsensitive && withoutAccent(key) === withoutAccent(expected));
+
 	/** Milliseconds since the first keystroke, measured against a `performance.now()`-style stamp. */
 	elapsedAt(stamp: number): number {
 		return this.#startStamp === null ? 0 : stamp - this.#startStamp;
@@ -97,9 +105,7 @@ export class TypingSession {
 
 		const index = this.#cursor;
 		const expected = this.chars[index];
-		const correct =
-			key === expected ||
-			(this.#accentInsensitive && withoutAccent(key) === withoutAccent(expected));
+		const correct = this.matches(key, expected);
 
 		if (correct) {
 			this.#states[index] = this.#everWrong[index] ? 'corrected' : 'correct';

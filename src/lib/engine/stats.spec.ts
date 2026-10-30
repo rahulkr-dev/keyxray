@@ -10,6 +10,20 @@ function statsFor(text: string, input: string, intervalMs: number, durationMs: n
 }
 
 describe('computeStats', () => {
+	it('judges keystrokes the way the session did', () => {
+		const session = new TypingSession('café', { accentInsensitive: true });
+		const end = typeInto(session, 'cafe');
+		const stats = computeStats(
+			session.log,
+			session.states,
+			session.elapsedAt(end),
+			session.matches
+		);
+
+		expect(stats.accuracy).toBe(1);
+		expect(stats.errorKeystrokes).toBe(0);
+	});
+
 	it('computes 60 WPM for 60 clean characters in 12 seconds', () => {
 		const text = 'a'.repeat(60);
 		const stats = statsFor(text, text, 200, 12_000);

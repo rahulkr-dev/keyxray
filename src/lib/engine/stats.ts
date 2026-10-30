@@ -24,10 +24,15 @@ function perMinute(chars: number, durationMs: number): number {
 	return durationMs > 0 ? chars / 5 / (durationMs / 60_000) : 0;
 }
 
+/**
+ * Speed and accuracy for a session. `matches` decides whether a keystroke was right; pass
+ * the session's own when it is lenient, such as about accents.
+ */
 export function computeStats(
 	log: readonly KeystrokeEvent[],
 	states: readonly CharState[],
-	durationMs: number
+	durationMs: number,
+	matches: (key: string, expected: string) => boolean = (key, expected) => key === expected
 ): SessionStats {
 	let charKeystrokes = 0;
 	let errorKeystrokes = 0;
@@ -45,7 +50,7 @@ export function computeStats(
 		}
 
 		charKeystrokes++;
-		if (event.key !== event.expected) {
+		if (!matches(event.key, event.expected)) {
 			errorKeystrokes++;
 			wrongBefore.add(event.index);
 			correctionMs += gap;

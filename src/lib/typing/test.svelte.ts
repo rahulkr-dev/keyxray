@@ -150,7 +150,12 @@ export class TypingTest {
 		this.#stopTimer();
 		this.elapsedMs = durationMs;
 		if (this.durationMs !== null) this.remainingMs = Math.max(0, this.durationMs - durationMs);
-		this.stats = computeStats(this.#session.log, this.#session.states, durationMs);
+		this.stats = computeStats(
+			this.#session.log,
+			this.#session.states,
+			durationMs,
+			this.#session.matches
+		);
 		this.phase = 'finished';
 	}
 
