@@ -1,0 +1,178 @@
+{
+	"slug": "the-wonderful-wizard-of-oz",
+	"title": "The Wonderful Wizard of Oz",
+	"author": "L. Frank Baum",
+	"year": 1900,
+	"blurb": "A cyclone carries Dorothy to Oz, and the yellow brick road leads to the Emerald City.",
+	"note": "Public domain text from Project Gutenberg, adapted for typing on a standard keyboard: straight quotes, dashes typed as --, and accents removed.",
+	"stories": [
+		{
+			"number": 1,
+			"slug": "the-cyclone",
+			"title": "The Cyclone",
+			"parts": 4,
+			"words": 1141
+		},
+		{
+			"number": 2,
+			"slug": "the-council-with-the-munchkins",
+			"title": "The Council with the Munchkins",
+			"parts": 7,
+			"words": 1997
+		},
+		{
+			"number": 3,
+			"slug": "how-dorothy-saved-the-scarecrow",
+			"title": "How Dorothy Saved the Scarecrow",
+			"parts": 7,
+			"words": 1955
+		},
+		{
+			"number": 4,
+			"slug": "the-road-through-the-forest",
+			"title": "The Road Through the Forest",
+			"parts": 5,
+			"words": 1434
+		},
+		{
+			"number": 5,
+			"slug": "the-rescue-of-the-tin-woodman",
+			"title": "The Rescue of the Tin Woodman",
+			"parts": 8,
+			"words": 2053
+		},
+		{
+			"number": 6,
+			"slug": "the-cowardly-lion",
+			"title": "The Cowardly Lion",
+			"parts": 5,
+			"words": 1495
+		},
+		{
+			"number": 7,
+			"slug": "the-journey-to-the-great-oz",
+			"title": "The Journey to the Great Oz",
+			"parts": 6,
+			"words": 1798
+		},
+		{
+			"number": 8,
+			"slug": "the-deadly-poppy-field",
+			"title": "The Deadly Poppy Field",
+			"parts": 7,
+			"words": 1924
+		},
+		{
+			"number": 9,
+			"slug": "the-queen-of-the-field-mice",
+			"title": "The Queen of the Field Mice",
+			"parts": 5,
+			"words": 1382
+		},
+		{
+			"number": 10,
+			"slug": "the-guardian-of-the-gate",
+			"title": "The Guardian of the Gate",
+			"parts": 7,
+			"words": 1950
+		},
+		{
+			"number": 11,
+			"slug": "the-wonderful-city-of-oz",
+			"title": "The Wonderful City of Oz",
+			"parts": 13,
+			"words": 3602
+		},
+		{
+			"number": 12,
+			"slug": "the-search-for-the-wicked-witch",
+			"title": "The Search for the Wicked Witch",
+			"parts": 14,
+			"words": 3666
+		},
+		{
+			"number": 13,
+			"slug": "the-rescue",
+			"title": "The Rescue",
+			"parts": 4,
+			"words": 1188
+		},
+		{
+			"number": 14,
+			"slug": "the-winged-monkeys",
+			"title": "The Winged Monkeys",
+			"parts": 7,
+			"words": 1882
+		},
+		{
+			"number": 15,
+			"slug": "the-discovery-of-oz-the-terrible",
+			"title": "The Discovery of Oz, the Terrible",
+			"parts": 11,
+			"words": 2753
+		},
+		{
+			"number": 16,
+			"slug": "the-magic-art-of-the-great-humbug",
+			"title": "The Magic Art of the Great Humbug",
+			"parts": 4,
+			"words": 921
+		},
+		{
+			"number": 17,
+			"slug": "how-the-balloon-was-launched",
+			"title": "How the Balloon Was Launched",
+			"parts": 4,
+			"words": 1151
+		},
+		{
+			"number": 18,
+			"slug": "away-to-the-south",
+			"title": "Away to the South",
+			"parts": 4,
+			"words": 1162
+		},
+		{
+			"number": 19,
+			"slug": "attacked-by-the-fighting-trees",
+			"title": "Attacked by the Fighting Trees",
+			"parts": 4,
+			"words": 1011
+		},
+		{
+			"number": 20,
+			"slug": "the-dainty-china-country",
+			"title": "The Dainty China Country",
+			"parts": 6,
+			"words": 1500
+		},
+		{
+			"number": 21,
+			"slug": "the-lion-becomes-the-king-of-beasts",
+			"title": "The Lion Becomes the King of Beasts",
+			"parts": 3,
+			"words": 891
+		},
+		{
+			"number": 22,
+			"slug": "the-country-of-the-quadlings",
+			"title": "The Country of the Quadlings",
+			"parts": 3,
+			"words": 931
+		},
+		{
+			"number": 23,
+			"slug": "glinda-the-good-witch-grants-dorothys-wish",
+			"title": "Glinda The Good Witch Grants Dorothy's Wish",
+			"parts": 5,
+			"words": 1248
+		},
+		{
+			"number": 24,
+			"slug": "home-again",
+			"title": "Home Again",
+			"parts": 1,
+			"words": 74
+		}
+	]
+}
