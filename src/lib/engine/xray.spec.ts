@@ -48,6 +48,15 @@ describe('analyze', () => {
 		expect(xray.hesitations).toEqual([]);
 	});
 
+	it('leaves characters committed together by an IME out of the timing', () => {
+		const xray = xrayFor(PANGRAM, PANGRAM, (_, next) => (next === 'u' ? 0 : 100))!;
+
+		expect(xray.flowSamples).toBe(
+			PANGRAM.length - 1 - [...PANGRAM].filter((c) => c === 'u').length
+		);
+		expect(xray.baselineMs).toBe(100);
+	});
+
 	it('headlines a letter pair that is much slower than average', () => {
 		const text = 'you out your our loud round about ' + PANGRAM;
 		const xray = xrayFor(text, text, (prev, next) => (prev + next === 'ou' ? 300 : 100))!;

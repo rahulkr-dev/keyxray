@@ -165,7 +165,9 @@ export function analyze(
 
 		if (!prev || prev.kind !== 'char' || !firstTry) return;
 		const ms = event.t - prev.t;
-		if (ms > PAUSE_MS) return;
+		// An IME commits a whole composition at once, so its characters share a timestamp
+		// and say nothing about how long each one took.
+		if (ms > PAUSE_MS || ms <= 0) return;
 		gaps.push({ char: event.expected, ms });
 
 		const cleanPair =

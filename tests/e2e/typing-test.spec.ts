@@ -22,6 +22,28 @@ test('characters from input events count, as on-screen keyboards send them', asy
 	await expect(page.locator('.char.correct')).toHaveCount(firstWord.length);
 });
 
+test('a dead key waits for the character it composes', async ({ page }) => {
+	await page.goto('/');
+	const first = (await shownText(page))[0];
+	const input = page.getByRole('textbox', { name: 'Typing test' });
+
+	// Synthetic events, as browsers send them for a dead key or an IME: the dead key's own
+	// keydown produces nothing, and the finished character arrives with compositionend.
+	await input.evaluate((el, char) => {
+		const key = (key: string, isComposing = false) =>
+			el.dispatchEvent(
+				new KeyboardEvent('keydown', { key, code: 'BracketLeft', isComposing, bubbles: true })
+			);
+		key('Dead');
+		el.dispatchEvent(new CompositionEvent('compositionstart', { data: '' }));
+		key('Process', true);
+		el.dispatchEvent(new CompositionEvent('compositionend', { data: char }));
+	}, first);
+
+	await expect(page.locator('.char.correct')).toHaveCount(1);
+	await expect(page.locator('.char.error')).toHaveCount(0);
+});
+
 test('Tab gives new words during the test', async ({ page }) => {
 	await page.goto('/');
 	const before = await shownText(page);
