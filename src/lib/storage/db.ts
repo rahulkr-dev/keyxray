@@ -2,7 +2,7 @@ import Dexie, { type EntityTable } from 'dexie';
 import type { KeystrokeEvent, LayoutId, Review, SessionStats } from '#lib/engine/index.ts';
 import type { Story } from '#lib/library/books.ts';
 
-export type SessionMode = 'test' | 'reading' | 'warmup' | 'drill' | 'race' | 'rhythm';
+export type SessionMode = 'test' | 'reading' | 'warmup' | 'drill' | 'race' | 'rhythm' | 'code';
 
 export type PracticeStep = 'warmup' | 'drill' | 'check';
 
@@ -28,6 +28,8 @@ export type SessionSource =
 	| { kind: 'race'; ghost: string }
 	/** A part of a text the typist imported. */
 	| { kind: 'text'; text: string; story: string; part: number }
+	/** Code: a built-in snippet in `language`, or the typist's own pasted code. */
+	| { kind: 'code'; language: string }
 	/** A rhythm session paced from `baselineMs`. */
 	| { kind: 'rhythm'; baselineMs: number };
 

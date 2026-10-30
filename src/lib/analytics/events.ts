@@ -39,6 +39,7 @@ export interface AnalyticsEvents {
 	practice_completed: { improved: boolean; first: boolean };
 	race_started: Record<string, never>;
 	race_finished: { won: boolean; margin_wpm: number };
+	code_completed: { language: string; wpm: number; accuracy: number };
 	rhythm_started: { baseline_ms: number };
 	rhythm_completed: {
 		blocks: number;

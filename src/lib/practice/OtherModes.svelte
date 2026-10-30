@@ -8,6 +8,11 @@
 			description: 'Type to a metronome set from your own pace, easing off and pushing in turns.'
 		},
 		{
+			href: resolve('/code'),
+			title: 'Code',
+			description: 'Type real code, brackets and all, or paste your own.'
+		},
+		{
 			href: resolve('/race'),
 			title: 'Race your best',
 			description: 'Retype your fastest test against a replay of yourself.'
