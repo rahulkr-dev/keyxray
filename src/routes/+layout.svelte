@@ -16,6 +16,11 @@
 			active: (path: string) => path.startsWith(resolve('/practice'))
 		},
 		{
+			href: resolve('/progress'),
+			label: 'Progress',
+			active: (path: string) => path.startsWith(resolve('/progress'))
+		},
+		{
 			href: resolve('/read'),
 			label: 'Read a book',
 			active: (path: string) => path.startsWith(resolve('/read'))
@@ -45,13 +50,13 @@
 			>{BRAND_NAME}</a
 		>
 		<nav aria-label="Main">
-			<ul class="flex gap-1 text-sm">
+			<ul class="flex flex-wrap gap-1 text-sm">
 				{#each links as link (link.href)}
 					{@const current = link.active(page.url.pathname)}
 					<li>
 						<a
 							href={link.href}
-							class="rounded-md px-3 py-1.5 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+							class="rounded-md px-3 py-1.5 whitespace-nowrap transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
 							class:bg-surface={current}
 							class:text-ink={current}
 							class:text-subtle={!current}
