@@ -28,7 +28,7 @@
 		/** Where reading progress is kept (see `markCompleted`). */
 		progressKey: string;
 		/** How the finished part is saved, which also says where its pages are. */
-		source: Extract<SessionSource, { kind: 'book' }>;
+		source: Extract<SessionSource, { kind: 'book' | 'text' }>;
 		story: StorySummary;
 		part: Part;
 		ref: PartRef;
@@ -47,16 +47,18 @@
 	let summary = $state<HTMLElement>();
 
 	const progress = $derived(test.cursor / test.chars.length);
-	const contentsHref = $derived(resolve('/read/[book]', { book: source.book }));
-	const nextHref = $derived(
-		next
-			? resolve('/read/[book]/[story]/[part]', {
-					book: source.book,
-					story: next.story,
-					part: String(next.part)
-				})
-			: contentsHref
+	const contentsHref = $derived(
+		source.kind === 'book'
+			? resolve('/read/[book]', { book: source.book })
+			: resolve('/texts/[id]', { id: source.text })
 	);
+	const nextHref = $derived.by(() => {
+		if (!next) return contentsHref;
+		const place = { story: next.story, part: String(next.part) };
+		return source.kind === 'book'
+			? resolve('/read/[book]/[story]/[part]', { book: source.book, ...place })
+			: resolve('/texts/[id]/[story]/[part]', { id: source.text, ...place });
+	});
 	$effect(() => {
 		// Reading funnels are measured for the library's books, not for people's own texts.
 		const position =
