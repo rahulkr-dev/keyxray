@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { strToU8, zipSync } from 'fflate';
-import { completePart } from './helpers';
+import { completePart, shownText } from './helpers';
 
 const PARAGRAPH =
 	'Typing your own words is a good way to practise. It keeps the text interesting and real.';
@@ -65,4 +65,47 @@ test('an EPUB is added with its title and chapters', async ({ page }) => {
 	await page.getByRole('link', { name: /The End of It/ }).click();
 	await expect(page.getByRole('heading', { name: 'The End of It' })).toBeVisible();
 	await expect(page.locator('.char').first()).toHaveText('T');
+});
+
+test('a web page is imported as its article, without the page furniture', async ({ page }) => {
+	const article = `<html><head><title>Tab title</title>
+		<meta property="og:title" content="A Good Article"></head>
+		<body><nav><p>Home · About · Subscribe</p></nav>
+		<article><h1>A Good Article</h1><p>${PARAGRAPH}</p><p>${PARAGRAPH}</p><p>${PARAGRAPH}</p></article>
+		<footer><p>Copyright notice</p></footer></body></html>`;
+	await page.route('**/api/page', (route) =>
+		route.fulfill({
+			json: { url: 'https://example.com/article', contentType: 'text/html', body: article }
+		})
+	);
+
+	await page.goto('/texts');
+	await page.getByLabel('Or import a web page').fill('https://example.com/article');
+	await expect(page.getByRole('button', { name: 'Import page' })).toBeEnabled();
+	await page.getByRole('button', { name: 'Import page' }).click();
+
+	await expect(page.getByRole('heading', { name: 'A Good Article' })).toBeVisible();
+	await page.getByRole('link', { name: 'Start typing' }).click();
+	const text = await shownText(page);
+	expect(text.startsWith('Typing your own words')).toBe(true);
+	expect(text).not.toContain('Subscribe');
+	expect(text).not.toContain('Copyright');
+});
+
+test('pages on private networks are refused', async ({ page }) => {
+	await page.goto('/texts');
+	await page.getByLabel('Or import a web page').fill('http://localhost/admin');
+	await expect(page.getByRole('button', { name: 'Import page' })).toBeEnabled();
+	await page.getByRole('button', { name: 'Import page' }).click();
+
+	await expect(page.getByRole('alert')).toHaveText('Only public web pages can be imported.');
+});
+
+test('the page fetcher only answers the site’s own pages', async ({ request }) => {
+	const response = await request.post('/api/page', {
+		headers: { origin: 'https://evil.example' },
+		data: { url: 'https://example.com/' }
+	});
+
+	expect(response.status()).toBe(403);
 });

@@ -5,6 +5,7 @@
 	import { track } from '#lib/analytics/index.ts';
 	import type { UserText } from '#lib/storage/db.ts';
 	import { saveText } from '#lib/storage/texts.ts';
+	import { extractParagraphs, pageTitle, readableRoot } from './html.ts';
 	import { chaptersFromPlainText, prepareChapters, type RawChapter } from './prepare.ts';
 	/** Books and plain text files up to this size are read; larger ones are refused. */
 	const MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -14,6 +15,7 @@
 
 	let title = $state('');
 	let pasted = $state('');
+	let address = $state('');
 	let error = $state('');
 	let busy = $state(false);
 	// Adding works only once the page is live; before then the controls stay disabled
@@ -68,6 +70,39 @@
 			}
 		} catch {
 			error = 'That file couldn’t be read. EPUB books without DRM and plain text files work.';
+		}
+		busy = false;
+	}
+
+	async function addFromUrl(event: SubmitEvent) {
+		event.preventDefault();
+		error = '';
+		busy = true;
+		try {
+			const response = await fetch(resolve('/api/page'), {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ url: address })
+			});
+			const page = (await response.json()) as {
+				message?: string;
+				url: string;
+				contentType: string;
+				body: string;
+			};
+			if (!response.ok) {
+				error = page.message ?? 'That page couldn’t be imported.';
+			} else if (/^text\/plain/i.test(page.contentType)) {
+				const name = title.trim() || titleFromText(page.body);
+				await add(chaptersFromPlainText(page.body, name), name, { kind: 'url', url: page.url });
+			} else {
+				const doc = new DOMParser().parseFromString(page.body, 'text/html');
+				const name = title.trim() || pageTitle(doc) || new URL(page.url).hostname;
+				const chapter = { title: name, paragraphs: extractParagraphs(readableRoot(doc)) };
+				await add([chapter], name, { kind: 'url', url: page.url });
+			}
+		} catch {
+			error = 'That page couldn’t be imported. Check the address and your connection.';
 		}
 		busy = false;
 	}
@@ -129,5 +164,27 @@
 			/>
 		</label>
 		<span class="text-xs text-muted">EPUB book or .txt file</span>
+	</div>
+</form>
+
+<form class="mt-8 flex flex-col gap-3 border-t border-(--hairline) pt-6" onsubmit={addFromUrl}>
+	<label class="flex flex-col gap-1 text-sm">
+		<span class="font-medium">Or import a web page</span>
+		<input
+			type="url"
+			bind:value={address}
+			required
+			placeholder="https://"
+			class="rounded-md border border-(--hairline) bg-paper px-3 py-2 focus-visible:outline-2 focus-visible:outline-accent"
+		/>
+	</label>
+	<div>
+		<button
+			type="submit"
+			disabled={busy || !ready}
+			class="rounded-md bg-surface px-4 py-2 text-sm font-medium transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+		>
+			Import page
+		</button>
 	</div>
 </form>

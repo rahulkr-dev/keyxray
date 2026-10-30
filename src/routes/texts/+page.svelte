@@ -28,7 +28,7 @@
 
 <PageMeta
 	title="Your texts · {BRAND_NAME}"
-	description="Practise touch typing on anything you like: paste text and type it in five-minute parts."
+	description="Practise touch typing on anything you like: paste text, add an e-book or import a web page, and type it in five-minute parts."
 />
 
 <main class="flex flex-col gap-12 pt-6 pb-24">
@@ -39,7 +39,8 @@
 		>
 		<h1 class="text-3xl leading-snug font-semibold text-balance">Your texts</h1>
 		<p class="leading-relaxed text-subtle">
-			Type what you actually want to read. Your texts stay in this browser and are never uploaded.
+			Type what you actually want to read. Your texts are kept in this browser only. Web pages are
+			fetched through our server to import them, and nothing is stored there.
 		</p>
 	</header>
 
