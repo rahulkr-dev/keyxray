@@ -46,5 +46,5 @@ let instance: LocalDatabase | null = null;
  */
 export function localDb(): LocalDatabase | null {
 	if (typeof indexedDB === 'undefined') return null;
-	return (instance ??= new LocalDatabase('cadence'));
+	return (instance ??= new LocalDatabase('keyxray'));
 }

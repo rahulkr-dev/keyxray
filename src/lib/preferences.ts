@@ -1,6 +1,6 @@
 import { LAYOUTS, type LayoutId } from '#lib/engine/index.ts';
 
-const LAYOUT_KEY = 'cadence:layout';
+const LAYOUT_KEY = 'keyxray:layout';
 
 // Storage can be unavailable (private windows, blocked site data), so every access is guarded.
 

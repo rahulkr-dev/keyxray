@@ -8,7 +8,7 @@ export interface ReadingProgress {
 }
 
 const EMPTY: ReadingProgress = { completed: [], lastCompleted: null };
-const storageKey = (book: string) => `cadence:reading:${book}`;
+const storageKey = (book: string) => `keyxray:reading:${book}`;
 
 // Storage can be unavailable (private windows, blocked site data), so every access is guarded.
 

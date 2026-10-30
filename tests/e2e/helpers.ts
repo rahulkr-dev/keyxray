@@ -36,7 +36,7 @@ export async function storedSessions(
 	return page.evaluate(
 		() =>
 			new Promise((resolve, reject) => {
-				const open = indexedDB.open('cadence');
+				const open = indexedDB.open('keyxray');
 				open.onerror = () => reject(open.error);
 				open.onsuccess = () => {
 					const request = open.result.transaction('sessions').objectStore('sessions').getAll();

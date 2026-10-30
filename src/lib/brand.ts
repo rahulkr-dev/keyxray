@@ -1,2 +1,2 @@
-/** Working name; the final name is still an open question in the PRD. */
-export const BRAND_NAME = 'Cadence';
+/** The product's name, used in the header, page titles and link previews. */
+export const BRAND_NAME = 'keyxray';

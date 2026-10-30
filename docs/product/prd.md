@@ -1,11 +1,11 @@
 # PRD: Touch-Typing Practice App
 
-|                  |                                                       |
-| ---------------- | ----------------------------------------------------- |
-| **Status**       | Draft                                                 |
-| **Owner**        | Product                                               |
-| **Last updated** | 2026-10-29                                            |
-| **Working name** | Cadence (coaching engine) + Passage (content library) |
+|                  |            |
+| ---------------- | ---------- |
+| **Status**       | Draft      |
+| **Owner**        | Product    |
+| **Last updated** | 2026-10-30 |
+| **Name**         | keyxray    |
 
 ## 1. Problem
 
@@ -28,8 +28,8 @@ The core loop: **Diagnose → Prescribe → Practice → Prove**.
 
 The product has two layers:
 
-- **Cadence** is the coaching engine. It runs keystroke-level diagnosis and prescribes targeted practice. This is the acquisition hook.
-- **Passage** is the content library. Practice runs on real books, serialized stories, nonfiction tracks, and foreign-language text. This is what keeps people coming back.
+- **The coach** runs keystroke-level diagnosis and prescribes targeted practice. This is the acquisition hook.
+- **The library** holds the content. Practice runs on real books, serialized stories, nonfiction tracks, and foreign-language text. This is what keeps people coming back.
 
 ## 3. Target users
 
@@ -63,7 +63,7 @@ The report leads with **one** specific finding. Example: _"Your `ou` and `ion` a
 - Weak bigrams return on a spaced-repetition schedule.
 - Each session follows this structure: warm-up → targeted drill → applied passage → short test.
 
-### 4.3 Content library (Passage)
+### 4.3 Content library
 
 - Classic books split into 5-minute chapters, plus short nonfiction tracks and poetry.
 - The engine selects passages that exercise the user's weak bigrams, so practice stays adaptive without switching to drills.
@@ -143,7 +143,7 @@ Users race a keystroke-by-keystroke replay of their own personal best. There are
 
 ## 9. Open questions
 
-- [ ] Final product name
-- [ ] Launch with both layers, or with Cadence alone and add Passage in Phase 2?
+- [x] Final product name: keyxray
+- [ ] Launch with both layers, or with the coach alone and add the library in Phase 2?
 - [ ] Which two languages should language mode support first?
 - [ ] Pro pricing: monthly only, or also annual and lifetime?

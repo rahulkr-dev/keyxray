@@ -1,8 +1,8 @@
-# Cadence
+# keyxray
 
 A touch-typing coach for typists stuck on a plateau. A 60-second test produces a **Keyboard X-Ray**: which keys, letter pairs and fingers slow you down. Daily practice drills what the X-Ray finds, and a library of ten classics lets you type real books in five-minute parts.
 
-"Cadence" is a working name. Product and engineering documents are in [`docs/`](docs/README.md).
+Product and engineering documents are in [`docs/`](docs/README.md).
 
 ## Development
 
