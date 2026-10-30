@@ -48,20 +48,21 @@ function median(values: readonly number[]): number {
 }
 
 /**
- * Scores every letter pair across a set of sessions. Pass `baselineMs` to score against
- * a known typical speed (such as when judging a short drill). Returns `null` when there
- * are too few clean keystrokes to say anything reliable.
+ * Scores every letter pair across a set of sessions. Pass a `reference` profile to score
+ * against the typist's usual speed and accuracy rather than these sessions' own, as when
+ * judging a short drill full of hard pairs. Returns `null` when there are too few clean
+ * keystrokes to say anything reliable.
  */
 export function bigramProfile(
 	logs: readonly (readonly KeystrokeEvent[])[],
-	baselineMs?: number
+	reference?: Pick<BigramProfile, 'baselineMs' | 'errorRate'>
 ): BigramProfile | null {
 	const all = logs.flatMap((log) => transitions(log));
 	const timed = all.flatMap((t) => (t.ms === null ? [] : [t.ms]));
 	if (timed.length < MIN_FLOW_SAMPLES) return null;
 
-	const baseline = baselineMs ?? median(timed);
-	const errorRate = all.filter((t) => t.error).length / all.length;
+	const baseline = reference?.baselineMs ?? median(timed);
+	const errorRate = reference?.errorRate ?? all.filter((t) => t.error).length / all.length;
 	const typicalCost = baseline * (1 + ERROR_COST * errorRate);
 
 	const totals = new Map<

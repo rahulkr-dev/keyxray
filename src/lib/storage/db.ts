@@ -1,11 +1,15 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { KeystrokeEvent, LayoutId, SessionStats } from '#lib/engine/index.ts';
+import type { KeystrokeEvent, LayoutId, Review, SessionStats } from '#lib/engine/index.ts';
 
-export type SessionMode = 'test' | 'reading';
+export type SessionMode = 'test' | 'reading' | 'warmup' | 'drill';
+
+export type PracticeStep = 'warmup' | 'drill' | 'check';
 
 /** Where a session's text came from. */
 export type SessionSource =
-	{ kind: 'words' } | { kind: 'book'; book: string; story: string; part: number };
+	| { kind: 'words' }
+	| { kind: 'book'; book: string; story: string; part: number }
+	| { kind: 'practice'; step: PracticeStep; targets?: string[] };
 
 /** One finished typing session, with its raw keystroke log. */
 export interface StoredSession {
@@ -24,10 +28,13 @@ export interface StoredSession {
 
 export class LocalDatabase extends Dexie {
 	sessions!: EntityTable<StoredSession, 'id'>;
+	/** The spaced-repetition schedule, one row per bigram. */
+	reviews!: EntityTable<Review, 'bigram'>;
 
 	constructor(name: string) {
 		super(name);
 		this.version(1).stores({ sessions: 'id, startedAt, mode, synced' });
+		this.version(2).stores({ reviews: 'bigram' });
 	}
 }
 

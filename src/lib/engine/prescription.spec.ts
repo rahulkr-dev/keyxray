@@ -58,8 +58,8 @@ describe('bigramProfile', () => {
 		expect(profile.bigrams[0].bigram).toBe('th');
 	});
 
-	it('scores against a given baseline', () => {
-		const profile = bigramProfile([logOf(TEXT)], 50)!;
+	it('scores against a reference profile', () => {
+		const profile = bigramProfile([logOf(TEXT)], { baselineMs: 50, errorRate: 0 })!;
 
 		expect(profile.baselineMs).toBe(50);
 		expect(profile.bigrams[0].score).toBeGreaterThan(1.5);
