@@ -9,12 +9,17 @@ export type Finger =
 	| 'R-pinky'
 	| 'thumb';
 
-export type LayoutId = 'qwerty' | 'colemak' | 'dvorak';
+export type LayoutId = 'qwerty' | 'colemak' | 'dvorak' | 'azerty' | 'qwertz';
+
+/** ANSI keyboards (US) have a wide left Shift; ISO keyboards (most of Europe) add a key beside it. */
+export type KeyboardForm = 'ansi' | 'iso';
 
 export interface KeyPosition {
 	/** Physical key, as reported by `KeyboardEvent.code`. */
 	code: string;
 	shift: boolean;
+	/** Typed with AltGr (right Alt), as `@` and `{` are on many European layouts. */
+	altGr?: boolean;
 }
 
 /** Physical key rows of an ANSI keyboard, left to right. */
@@ -52,6 +57,22 @@ export const KEY_ROWS: readonly (readonly string[])[] = [
 	['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon', 'Quote'],
 	['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'Comma', 'Period', 'Slash']
 ];
+
+/**
+ * Physical key rows of an ISO keyboard. `Backslash` sits beside Enter on the home row,
+ * and `IntlBackslash` is the extra key left of Z.
+ */
+export const ISO_KEY_ROWS: readonly (readonly string[])[] = [
+	KEY_ROWS[0],
+	KEY_ROWS[1].slice(0, -1),
+	[...KEY_ROWS[2], 'Backslash'],
+	['IntlBackslash', ...KEY_ROWS[3]]
+];
+
+const KEY_ROWS_BY_FORM: Record<KeyboardForm, readonly (readonly string[])[]> = {
+	ansi: KEY_ROWS,
+	iso: ISO_KEY_ROWS
+};
 
 /**
  * Standard touch-typing finger assignment by physical key. Because it is keyed by
@@ -117,63 +138,135 @@ const FINGER_BY_ROW: readonly (readonly Finger[])[] = [
 
 const FINGER_BY_CODE: ReadonlyMap<string, Finger> = new Map([
 	...KEY_ROWS.flatMap((row, r) => row.map((code, c) => [code, FINGER_BY_ROW[r][c]] as const)),
+	['IntlBackslash', 'L-pinky'],
 	['Space', 'thumb']
 ]);
 
-/** Characters produced by each key in `KEY_ROWS`, unshifted then shifted. */
-type LayoutRows = readonly (readonly [unshifted: string, shifted: string])[];
+/**
+ * Characters produced by each key in a row: unshifted, then with Shift, then with
+ * AltGr. A space marks a key with nothing on that level, and a shorter string leaves
+ * the remaining keys empty.
+ */
+type RowChars = readonly [unshifted: string, shifted: string, altGr?: string];
 
-const NUMBER_ROW = ['`1234567890-=', '~!@#$%^&*()_+'] as const;
+interface LayoutDefinition {
+	name: string;
+	form: KeyboardForm;
+	/** One entry per row of the form's key rows. */
+	rows: readonly RowChars[];
+}
 
-const LAYOUT_ROWS: Record<LayoutId, LayoutRows> = {
-	qwerty: [
-		NUMBER_ROW,
-		['qwertyuiop[]\\', 'QWERTYUIOP{}|'],
-		["asdfghjkl;'", 'ASDFGHJKL:"'],
-		['zxcvbnm,./', 'ZXCVBNM<>?']
-	],
-	colemak: [
-		NUMBER_ROW,
-		['qwfpgjluy;[]\\', 'QWFPGJLUY:{}|'],
-		["arstdhneio'", 'ARSTDHNEIO"'],
-		['zxcvbkm,./', 'ZXCVBKM<>?']
-	],
-	dvorak: [
-		['`1234567890[]', '~!@#$%^&*(){}'],
-		["',.pyfgcrl/=\\", '"<>PYFGCRL?+|'],
-		['aoeuidhtns-', 'AOEUIDHTNS_'],
-		[';qjkxbmwvz', ':QJKXBMWVZ']
-	]
+const NUMBER_ROW: RowChars = ['`1234567890-=', '~!@#$%^&*()_+'];
+
+// Windows layouts. Dead keys (such as `^` on AZERTY) are listed by the character
+// they type when followed by Space.
+const DEFINITIONS: Record<LayoutId, LayoutDefinition> = {
+	qwerty: {
+		name: 'QWERTY',
+		form: 'ansi',
+		rows: [
+			NUMBER_ROW,
+			['qwertyuiop[]\\', 'QWERTYUIOP{}|'],
+			["asdfghjkl;'", 'ASDFGHJKL:"'],
+			['zxcvbnm,./', 'ZXCVBNM<>?']
+		]
+	},
+	colemak: {
+		name: 'Colemak',
+		form: 'ansi',
+		rows: [
+			NUMBER_ROW,
+			['qwfpgjluy;[]\\', 'QWFPGJLUY:{}|'],
+			["arstdhneio'", 'ARSTDHNEIO"'],
+			['zxcvbkm,./', 'ZXCVBKM<>?']
+		]
+	},
+	dvorak: {
+		name: 'Dvorak',
+		form: 'ansi',
+		rows: [
+			['`1234567890[]', '~!@#$%^&*(){}'],
+			["',.pyfgcrl/=\\", '"<>PYFGCRL?+|'],
+			['aoeuidhtns-', 'AOEUIDHTNS_'],
+			[';qjkxbmwvz', ':QJKXBMWVZ']
+		]
+	},
+	azerty: {
+		name: 'AZERTY',
+		form: 'iso',
+		rows: [
+			['²&é"\'(-è_çà)=', ' 1234567890°+', '  ~#{[|`\\^@]}'],
+			['azertyuiop^$', 'AZERTYUIOP¨£', '  €        ¤'],
+			['qsdfghjklmù*', 'QSDFGHJKLM%µ'],
+			['<wxcvbn,;:!', '>WXCVBN?./§']
+		]
+	},
+	qwertz: {
+		name: 'QWERTZ',
+		form: 'iso',
+		rows: [
+			['^1234567890ß´', '°!"§$%&/()=?`', '  ²³   {[]}\\'],
+			['qwertzuiopü+', 'QWERTZUIOPÜ*', '@ €        ~'],
+			['asdfghjklöä#', "ASDFGHJKLÖÄ'"],
+			['<yxcvbnm,.-', '>YXCVBNM;:_', '|      µ']
+		]
+	}
 };
 
 export interface Layout {
 	id: LayoutId;
 	name: string;
+	form: KeyboardForm;
+	/** Physical keys by row, for drawing a keyboard. */
+	rows: readonly (readonly string[])[];
 	/** Character printed on each physical key (unshifted), for drawing a keyboard. */
 	labels: ReadonlyMap<string, string>;
 	positionOf(char: string): KeyPosition | undefined;
 }
 
-function buildLayout(id: LayoutId, name: string): Layout {
+const LEVELS = [
+	{ shift: false, altGr: false },
+	{ shift: true, altGr: false },
+	{ shift: false, altGr: true }
+] as const;
+
+function buildLayout(id: LayoutId, { name, form, rows: chars }: LayoutDefinition): Layout {
+	const rows = KEY_ROWS_BY_FORM[form];
 	const positions = new Map<string, KeyPosition>([[' ', { code: 'Space', shift: false }]]);
 	const labels = new Map<string, string>();
 
-	LAYOUT_ROWS[id].forEach(([unshifted, shifted], r) => {
-		KEY_ROWS[r].forEach((code, c) => {
-			positions.set(unshifted[c], { code, shift: false });
-			positions.set(shifted[c], { code, shift: true });
-			labels.set(code, unshifted[c]);
+	chars.forEach((levels, r) => {
+		const unshifted = [...levels[0]];
+		if (
+			unshifted.length !== rows[r].length ||
+			levels.some((l = '') => [...l].length > rows[r].length)
+		)
+			throw new Error(`${name}: row ${r} does not match the ${form} keys`);
+		rows[r].forEach((code, c) => labels.set(code, unshifted[c]));
+	});
+
+	// When a character appears twice, the plainer way to type it wins: unshifted, then Shift, then AltGr.
+	LEVELS.forEach(({ shift, altGr }, level) => {
+		chars.forEach((row, r) => {
+			[...(row[level] ?? '')].forEach((char, c) => {
+				if (char === ' ' || positions.has(char)) return;
+				positions.set(
+					char,
+					altGr ? { code: rows[r][c], shift, altGr } : { code: rows[r][c], shift }
+				);
+			});
 		});
 	});
 
-	return { id, name, labels, positionOf: (char) => positions.get(char) };
+	return { id, name, form, rows, labels, positionOf: (char) => positions.get(char) };
 }
 
-export const LAYOUTS: Record<LayoutId, Layout> = {
-	qwerty: buildLayout('qwerty', 'QWERTY'),
-	colemak: buildLayout('colemak', 'Colemak'),
-	dvorak: buildLayout('dvorak', 'Dvorak')
-};
+export const LAYOUTS = Object.fromEntries(
+	Object.entries(DEFINITIONS).map(([id, definition]) => [
+		id,
+		buildLayout(id as LayoutId, definition)
+	])
+) as Record<LayoutId, Layout>;
 
 export function fingerForCode(code: string): Finger | undefined {
 	return FINGER_BY_CODE.get(code);

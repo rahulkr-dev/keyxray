@@ -182,7 +182,8 @@ function drawKeyboard(
 	ctx.textAlign = 'center';
 	ctx.textBaseline = 'middle';
 	ctx.lineWidth = 1;
-	KEYBOARD_ROWS.forEach((row, r) => {
+	const rows = KEYBOARD_ROWS[layout.form];
+	rows.forEach((row, r) => {
 		let x = left;
 		for (const slot of row) {
 			const w = slot.w * unit;
@@ -214,7 +215,7 @@ function drawKeyboard(
 	});
 
 	// Legend: a single diverging strip between "faster" and "slower".
-	const legendY = top + KEYBOARD_ROWS.length * unit + 26;
+	const legendY = top + rows.length * unit + 26;
 	ctx.textBaseline = 'middle';
 	ctx.font = `400 15px ${theme.sans}`;
 	ctx.fillStyle = theme.subtle;
