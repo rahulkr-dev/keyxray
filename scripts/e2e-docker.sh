@@ -10,7 +10,8 @@ version=$(node -p "JSON.parse(require('fs').readFileSync('node_modules/@playwrig
 
 npm run build
 # Own process group, so cleanup stops wrangler and its workerd child together.
-setsid npm run preview >/dev/null 2>&1 &
+# Ignoring .env keeps tests away from the real services configured for local development.
+CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false setsid npm run preview >/dev/null 2>&1 &
 preview=$!
 trap 'kill -- -"$preview" 2>/dev/null || true' EXIT
 

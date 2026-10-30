@@ -1,0 +1,80 @@
+{
+	"slug": "dr-jekyll-and-mr-hyde",
+	"title": "Strange Case of Dr Jekyll and Mr Hyde",
+	"author": "Robert Louis Stevenson",
+	"year": 1886,
+	"blurb": "A London lawyer looks into the link between his respectable friend and a violent stranger.",
+	"note": "Public domain text from Project Gutenberg, adapted for typing on a standard keyboard: straight quotes, dashes typed as --, and accents removed.",
+	"stories": [
+		{
+			"number": 1,
+			"slug": "story-of-the-door",
+			"title": "Story of the Door",
+			"parts": 9,
+			"words": 2394
+		},
+		{
+			"number": 2,
+			"slug": "search-for-mr-hyde",
+			"title": "Search for Mr. Hyde",
+			"parts": 11,
+			"words": 2933
+		},
+		{
+			"number": 3,
+			"slug": "dr-jekyll-was-quite-at-ease",
+			"title": "Dr. Jekyll Was Quite at Ease",
+			"parts": 3,
+			"words": 793
+		},
+		{
+			"number": 4,
+			"slug": "the-carew-murder-case",
+			"title": "The Carew Murder Case",
+			"parts": 6,
+			"words": 1663
+		},
+		{
+			"number": 5,
+			"slug": "incident-of-the-letter",
+			"title": "Incident of the Letter",
+			"parts": 6,
+			"words": 1631
+		},
+		{
+			"number": 6,
+			"slug": "incident-of-dr-lanyon",
+			"title": "Incident of Dr. Lanyon",
+			"parts": 6,
+			"words": 1492
+		},
+		{
+			"number": 7,
+			"slug": "incident-at-the-window",
+			"title": "Incident at the Window",
+			"parts": 2,
+			"words": 551
+		},
+		{
+			"number": 8,
+			"slug": "the-last-night",
+			"title": "The Last Night",
+			"parts": 16,
+			"words": 4354
+		},
+		{
+			"number": 9,
+			"slug": "dr-lanyons-narrative",
+			"title": "Dr. Lanyon's Narrative",
+			"parts": 10,
+			"words": 2788
+		},
+		{
+			"number": 10,
+			"slug": "henry-jekylls-full-statement-of-the-case",
+			"title": "Henry Jekyll's Full Statement of the Case",
+			"parts": 29,
+			"words": 6932
+		}
+	]
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+	<title>keyxray</title>
+	<style>
+		.cap { fill: #26241f } .dish { fill: #3d3a33 } .scan { stroke: #e8a35c } .see-through { fill: #e8a35c }
+		@media (prefers-color-scheme: dark) {
+			.cap { fill: #3a3832 } .dish { fill: #4d4a42 } .scan { stroke: #e8a35c } .see-through { fill: #e8a35c }
+		}
+	</style>
+	<rect class="cap" x="5" y="5" width="54" height="54" rx="14"/>
+	<rect class="dish" x="11.5" y="8" width="41" height="40" rx="9"/>
+	<clipPath id="above"><rect width="64" height="39"/></clipPath>
+	<rect class="see-through" x="11.5" y="8" width="41" height="40" rx="9" opacity="0.22" clip-path="url(#above)"/>
+	<g class="scan" fill="none" stroke-linecap="round">
+	<path d="M24.5 16.5 L39.5 31.5 M39.5 16.5 L24.5 31.5" stroke-width="6"/>
+	<path d="M2.5 39 H61.5" stroke-width="3"/>
+	</g>
+</svg>

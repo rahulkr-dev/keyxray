@@ -1,6 +1,7 @@
 import { fingerForCode, type Finger, type Layout } from './layouts';
 import type { KeystrokeEvent } from './session';
 import { PAUSE_MS, type SessionStats } from './stats';
+import { transitions } from './transitions';
 
 /** Fewer clean transitions than this and the X-Ray would be mostly noise. */
 export const MIN_FLOW_SAMPLES = 20;
@@ -100,13 +101,6 @@ export interface XRay {
 	insight: Insight;
 }
 
-/** A clean transition: two consecutive correct first-try keystrokes, without a long pause. */
-interface Flow {
-	from: string;
-	to: string;
-	ms: number;
-}
-
 function median(values: readonly number[]): number {
 	const sorted = [...values].sort((a, b) => a - b);
 	const mid = sorted.length >> 1;
@@ -145,7 +139,6 @@ export function analyze(
 	layout: Layout,
 	stats: SessionStats
 ): XRay | null {
-	const flows: Flow[] = [];
 	const attempted = new Set<number>();
 	const gaps: { char: string; ms: number }[] = [];
 	const presses = new Map<string, number>();
@@ -165,13 +158,16 @@ export function analyze(
 
 		if (!prev || prev.kind !== 'char' || !firstTry) return;
 		const ms = event.t - prev.t;
-		if (ms > PAUSE_MS) return;
+		// An IME commits a whole composition at once, so its characters share a timestamp
+		// and say nothing about how long each one took.
+		if (ms > PAUSE_MS || ms <= 0) return;
 		gaps.push({ char: event.expected, ms });
-
-		const cleanPair =
-			prev.index === event.index - 1 && prev.key === prev.expected && event.key === event.expected;
-		if (cleanPair) flows.push({ from: prev.expected, to: event.expected, ms });
 	});
+
+	// Clean transitions: two correct keystrokes in a row, timed.
+	const flows = transitions(log).flatMap(({ from, to, ms }) =>
+		ms === null ? [] : [{ from, to, ms }]
+	);
 
 	if (flows.length < MIN_FLOW_SAMPLES) return null;
 

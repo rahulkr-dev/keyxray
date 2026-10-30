@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { completeTest, shownText } from './helpers';
+import { completeTest, shownText, storedSessions } from './helpers';
 
 test('typing marks characters as correct or wrong', async ({ page }) => {
 	await page.goto('/');
@@ -20,6 +20,28 @@ test('characters from input events count, as on-screen keyboards send them', asy
 	await page.keyboard.insertText(firstWord);
 
 	await expect(page.locator('.char.correct')).toHaveCount(firstWord.length);
+});
+
+test('a dead key waits for the character it composes', async ({ page }) => {
+	await page.goto('/');
+	const first = (await shownText(page))[0];
+	const input = page.getByRole('textbox', { name: 'Typing test' });
+
+	// Synthetic events, as browsers send them for a dead key or an IME: the dead key's own
+	// keydown produces nothing, and the finished character arrives with compositionend.
+	await input.evaluate((el, char) => {
+		const key = (key: string, isComposing = false) =>
+			el.dispatchEvent(
+				new KeyboardEvent('keydown', { key, code: 'BracketLeft', isComposing, bubbles: true })
+			);
+		key('Dead');
+		el.dispatchEvent(new CompositionEvent('compositionstart', { data: '' }));
+		key('Process', true);
+		el.dispatchEvent(new CompositionEvent('compositionend', { data: char }));
+	}, first);
+
+	await expect(page.locator('.char.correct')).toHaveCount(1);
+	await expect(page.locator('.char.error')).toHaveCount(0);
 });
 
 test('Tab gives new words during the test', async ({ page }) => {
@@ -48,6 +70,16 @@ test('finishing the test shows the X-Ray with its finding focused', async ({ pag
 
 	await page.getByText('Show as a table').click();
 	await expect(page.getByRole('table').locator('tbody tr').first()).toBeVisible();
+});
+
+test('a finished test is saved locally with its keystroke log', async ({ page }) => {
+	await completeTest(page);
+
+	await expect.poll(async () => (await storedSessions(page)).length).toBe(1);
+	const [session] = await storedSessions(page);
+	expect(session.mode).toBe('test');
+	expect(session.synced).toBe(0);
+	expect(session.log.length).toBeGreaterThan(100);
 });
 
 test('Enter starts a new test from the results, Tab moves through them', async ({ page }) => {

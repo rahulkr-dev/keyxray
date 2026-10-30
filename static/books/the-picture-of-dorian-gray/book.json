@@ -1,0 +1,150 @@
+{
+	"slug": "the-picture-of-dorian-gray",
+	"title": "The Picture of Dorian Gray",
+	"author": "Oscar Wilde",
+	"year": 1890,
+	"blurb": "A beautiful young man stays young while his portrait ages in his place.",
+	"note": "Public domain text from Project Gutenberg, adapted for typing on a standard keyboard: straight quotes, dashes typed as --, and accents removed.",
+	"stories": [
+		{
+			"number": 1,
+			"slug": "chapter-1",
+			"title": "Chapter 1",
+			"parts": 18,
+			"words": 4919
+		},
+		{
+			"number": 2,
+			"slug": "chapter-2",
+			"title": "Chapter 2",
+			"parts": 20,
+			"words": 5601
+		},
+		{
+			"number": 3,
+			"slug": "chapter-3",
+			"title": "Chapter 3",
+			"parts": 15,
+			"words": 4420
+		},
+		{
+			"number": 4,
+			"slug": "chapter-4",
+			"title": "Chapter 4",
+			"parts": 20,
+			"words": 5556
+		},
+		{
+			"number": 5,
+			"slug": "chapter-5",
+			"title": "Chapter 5",
+			"parts": 16,
+			"words": 4376
+		},
+		{
+			"number": 6,
+			"slug": "chapter-6",
+			"title": "Chapter 6",
+			"parts": 11,
+			"words": 2819
+		},
+		{
+			"number": 7,
+			"slug": "chapter-7",
+			"title": "Chapter 7",
+			"parts": 17,
+			"words": 4419
+		},
+		{
+			"number": 8,
+			"slug": "chapter-8",
+			"title": "Chapter 8",
+			"parts": 19,
+			"words": 5283
+		},
+		{
+			"number": 9,
+			"slug": "chapter-9",
+			"title": "Chapter 9",
+			"parts": 14,
+			"words": 3889
+		},
+		{
+			"number": 10,
+			"slug": "chapter-10",
+			"title": "Chapter 10",
+			"parts": 12,
+			"words": 3223
+		},
+		{
+			"number": 11,
+			"slug": "chapter-11",
+			"title": "Chapter 11",
+			"parts": 26,
+			"words": 7350
+		},
+		{
+			"number": 12,
+			"slug": "chapter-12",
+			"title": "Chapter 12",
+			"parts": 10,
+			"words": 2760
+		},
+		{
+			"number": 13,
+			"slug": "chapter-13",
+			"title": "Chapter 13",
+			"parts": 10,
+			"words": 2499
+		},
+		{
+			"number": 14,
+			"slug": "chapter-14",
+			"title": "Chapter 14",
+			"parts": 18,
+			"words": 4528
+		},
+		{
+			"number": 15,
+			"slug": "chapter-15",
+			"title": "Chapter 15",
+			"parts": 12,
+			"words": 3135
+		},
+		{
+			"number": 16,
+			"slug": "chapter-16",
+			"title": "Chapter 16",
+			"parts": 12,
+			"words": 3105
+		},
+		{
+			"number": 17,
+			"slug": "chapter-17",
+			"title": "Chapter 17",
+			"parts": 7,
+			"words": 1794
+		},
+		{
+			"number": 18,
+			"slug": "chapter-18",
+			"title": "Chapter 18",
+			"parts": 12,
+			"words": 3323
+		},
+		{
+			"number": 19,
+			"slug": "chapter-19",
+			"title": "Chapter 19",
+			"parts": 14,
+			"words": 3584
+		},
+		{
+			"number": 20,
+			"slug": "chapter-20",
+			"title": "Chapter 20",
+			"parts": 7,
+			"words": 1920
+		}
+	]
+}

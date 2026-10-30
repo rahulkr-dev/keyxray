@@ -1,0 +1,206 @@
+{
+	"slug": "frankenstein",
+	"title": "Frankenstein",
+	"author": "Mary Shelley",
+	"year": 1818,
+	"blurb": "A young scientist builds a living creature, and cannot escape what he has made.",
+	"note": "Public domain text from Project Gutenberg, adapted for typing on a standard keyboard: straight quotes, dashes typed as --, and accents removed.",
+	"stories": [
+		{
+			"number": 1,
+			"slug": "letter-1",
+			"title": "Letter 1",
+			"parts": 5,
+			"words": 1198
+		},
+		{
+			"number": 2,
+			"slug": "letter-2",
+			"title": "Letter 2",
+			"parts": 5,
+			"words": 1309
+		},
+		{
+			"number": 3,
+			"slug": "letter-3",
+			"title": "Letter 3",
+			"parts": 1,
+			"words": 298
+		},
+		{
+			"number": 4,
+			"slug": "letter-4",
+			"title": "Letter 4",
+			"parts": 9,
+			"words": 2728
+		},
+		{
+			"number": 5,
+			"slug": "chapter-1",
+			"title": "Chapter 1",
+			"parts": 7,
+			"words": 1764
+		},
+		{
+			"number": 6,
+			"slug": "chapter-2",
+			"title": "Chapter 2",
+			"parts": 8,
+			"words": 2204
+		},
+		{
+			"number": 7,
+			"slug": "chapter-3",
+			"title": "Chapter 3",
+			"parts": 9,
+			"words": 2673
+		},
+		{
+			"number": 8,
+			"slug": "chapter-4",
+			"title": "Chapter 4",
+			"parts": 11,
+			"words": 2533
+		},
+		{
+			"number": 9,
+			"slug": "chapter-5",
+			"title": "Chapter 5",
+			"parts": 9,
+			"words": 2352
+		},
+		{
+			"number": 10,
+			"slug": "chapter-6",
+			"title": "Chapter 6",
+			"parts": 10,
+			"words": 2716
+		},
+		{
+			"number": 11,
+			"slug": "chapter-7",
+			"title": "Chapter 7",
+			"parts": 13,
+			"words": 3558
+		},
+		{
+			"number": 12,
+			"slug": "chapter-8",
+			"title": "Chapter 8",
+			"parts": 11,
+			"words": 3091
+		},
+		{
+			"number": 13,
+			"slug": "chapter-9",
+			"title": "Chapter 9",
+			"parts": 8,
+			"words": 2210
+		},
+		{
+			"number": 14,
+			"slug": "chapter-10",
+			"title": "Chapter 10",
+			"parts": 9,
+			"words": 2357
+		},
+		{
+			"number": 15,
+			"slug": "chapter-11",
+			"title": "Chapter 11",
+			"parts": 11,
+			"words": 2905
+		},
+		{
+			"number": 16,
+			"slug": "chapter-12",
+			"title": "Chapter 12",
+			"parts": 7,
+			"words": 2068
+		},
+		{
+			"number": 17,
+			"slug": "chapter-13",
+			"title": "Chapter 13",
+			"parts": 7,
+			"words": 2030
+		},
+		{
+			"number": 18,
+			"slug": "chapter-14",
+			"title": "Chapter 14",
+			"parts": 7,
+			"words": 1852
+		},
+		{
+			"number": 19,
+			"slug": "chapter-15",
+			"title": "Chapter 15",
+			"parts": 12,
+			"words": 3011
+		},
+		{
+			"number": 20,
+			"slug": "chapter-16",
+			"title": "Chapter 16",
+			"parts": 11,
+			"words": 3197
+		},
+		{
+			"number": 21,
+			"slug": "chapter-17",
+			"title": "Chapter 17",
+			"parts": 8,
+			"words": 1915
+		},
+		{
+			"number": 22,
+			"slug": "chapter-18",
+			"title": "Chapter 18",
+			"parts": 10,
+			"words": 2839
+		},
+		{
+			"number": 23,
+			"slug": "chapter-19",
+			"title": "Chapter 19",
+			"parts": 9,
+			"words": 2609
+		},
+		{
+			"number": 24,
+			"slug": "chapter-20",
+			"title": "Chapter 20",
+			"parts": 13,
+			"words": 3519
+		},
+		{
+			"number": 25,
+			"slug": "chapter-21",
+			"title": "Chapter 21",
+			"parts": 14,
+			"words": 3736
+		},
+		{
+			"number": 26,
+			"slug": "chapter-22",
+			"title": "Chapter 22",
+			"parts": 12,
+			"words": 3412
+		},
+		{
+			"number": 27,
+			"slug": "chapter-23",
+			"title": "Chapter 23",
+			"parts": 9,
+			"words": 2592
+		},
+		{
+			"number": 28,
+			"slug": "chapter-24",
+			"title": "Chapter 24",
+			"parts": 28,
+			"words": 8237
+		}
+	]
+}

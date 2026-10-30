@@ -4,6 +4,9 @@ import { defineConfig, devices } from '@playwright/test';
  * End-to-end tests against the production build, served by Cloudflare's local
  * runtime. WebKit needs system libraries that may be missing on a dev machine;
  * `npm run test:e2e:docker` runs everything in Playwright's image instead.
+ *
+ * The server ignores `.env`, so tests never send data to the real services
+ * configured for local development.
  */
 export default defineConfig({
 	testDir: 'tests/e2e',
@@ -16,7 +19,8 @@ export default defineConfig({
 		trace: 'retain-on-failure'
 	},
 	webServer: {
-		command: 'npm run build && npm run preview',
+		// Only the preview skips `.env`: the build's type check reads `.env.example` explicitly.
+		command: 'npm run build && CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false npm run preview',
 		url: 'http://localhost:4173',
 		reuseExistingServer: !process.env.CI,
 		timeout: 240_000

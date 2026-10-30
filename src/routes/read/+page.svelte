@@ -1,116 +1,182 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
 	import { track } from '#lib/analytics/index.ts';
 	import { BRAND_NAME } from '#lib/brand.ts';
+	import type { LibraryEntry } from '#lib/library/books.ts';
+	import { lastReadBook, loadProgress } from '#lib/library/progress.ts';
 	import PageMeta from '#lib/PageMeta.svelte';
-	import WaitlistForm from '#lib/WaitlistForm.svelte';
-	import { resolve } from '$app/paths';
-	import { continueFrom, type PartRef, type StorySummary } from '#lib/library/books.ts';
-	import { loadProgress, type ReadingProgress } from '#lib/library/progress.ts';
+	import { loadSessions } from '#lib/storage/sessions.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
-	const book = $derived(data.book);
 
-	let progress = $state<ReadingProgress>({ completed: [], lastCompleted: null });
-	onMount(() => {
-		progress = loadProgress(book.slug);
-		track('book_viewed', { parts_completed: progress.completed.length });
+	/** Parts typed in each book, by slug. */
+	let done = $state<Record<string, number>>({});
+	let current = $state<string | null>(null);
+
+	onMount(async () => {
+		done = Object.fromEntries(
+			data.library.map((entry) => [entry.slug, loadProgress(entry.slug).completed.length])
+		);
+		const started = data.library.filter((entry) => done[entry.slug]);
+		track('library_viewed', {
+			books_started: started.length,
+			books_finished: started.filter(finished).length
+		});
+		const last = lastReadBook(await loadSessions());
+		current = data.library.some((e) => e.slug === last && !finished(e))
+			? last
+			: (started.find((e) => !finished(e))?.slug ?? null);
 	});
 
-	const next = $derived(continueFrom(book, progress.lastCompleted));
-	const nextStory = $derived(book.stories.find((s) => s.slug === next?.story));
-	const totalParts = $derived(book.stories.reduce((sum, s) => sum + s.parts, 0));
+	const finished = (entry: LibraryEntry) => (done[entry.slug] ?? 0) >= entry.parts;
+	const shelved = $derived(data.library.filter(finished));
+	const reading = $derived(data.library.find((e) => e.slug === current));
 
-	const doneIn = (story: StorySummary) =>
-		progress.completed.filter((key) => key.startsWith(`${story.slug}/`)).length;
-
-	const partHref = ({ story, part }: PartRef) =>
-		resolve('/read/[story]/[part]', { story, part: String(part) });
-
-	/** The first part of a story not yet typed, or its first part once all are done. */
-	function openPart(story: StorySummary): number {
-		for (let part = 1; part <= story.parts; part++) {
-			if (!progress.completed.includes(`${story.slug}/${part}`)) return part;
-		}
-		return 1;
-	}
+	/** Hours at about five minutes a part. */
+	const hours = (entry: LibraryEntry) => Math.max(1, Math.round((entry.parts * 5) / 60));
+	const bookHref = (slug: string) => resolve('/read/[book]', { book: slug });
 </script>
 
 <PageMeta
-	title="{book.title}: type it free · {BRAND_NAME}"
-	description="Practise touch typing on {book.title} by {book.author}, in short parts of about five minutes each."
+	title="Library: type the classics · {BRAND_NAME}"
+	description="Practise touch typing on ten classic books, in short parts of about five minutes each."
 />
 
 <main class="flex flex-col gap-12 pt-6 pb-24">
-	<header class="flex max-w-2xl flex-col gap-4">
-		<p class="text-xs font-semibold tracking-widest text-accent uppercase">Free book</p>
+	<header class="flex max-w-2xl flex-col gap-3">
+		<p class="text-xs font-semibold tracking-widest text-accent uppercase">Library</p>
 		<h1 class="font-serif text-4xl leading-tight font-semibold text-balance sm:text-5xl">
-			{book.title}
+			Type your way through the classics
 		</h1>
 		<p class="leading-relaxed text-subtle">
-			{book.author}, {book.year}. Twelve cases, split into {totalParts} short parts you can type in about
-			five minutes each. Practise on real prose, and finish a classic as you go.
+			Ten public-domain books, each split into parts you can type in about five minutes. Practise on
+			real prose and finish a book as you go.
 		</p>
-
-		<div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-			{#if next && nextStory}
+		{#if reading}
+			<div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
 				<a
-					href={partHref(next)}
+					href={bookHref(reading.slug)}
 					class="rounded-md bg-ink px-5 py-2 text-sm font-medium text-paper transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+					>Continue {reading.title}</a
 				>
-					{progress.lastCompleted ? 'Continue reading' : 'Start reading'}
-				</a>
-				<span class="text-sm text-subtle">{nextStory.title}, part {next.part}</span>
-			{:else}
-				<p class="font-medium">You’ve typed the whole book. Well done.</p>
-			{/if}
-		</div>
-		{#if progress.completed.length}
-			<p class="text-sm text-muted">{progress.completed.length} of {totalParts} parts typed</p>
+				<span class="text-sm text-subtle">{done[reading.slug]} of {reading.parts} parts typed</span>
+			</div>
 		{/if}
 	</header>
 
-	<section class="flex flex-col gap-4">
-		<h2 class="text-lg font-semibold">Contents</h2>
-		<ol class="flex flex-col">
-			{#each book.stories as story (story.slug)}
-				{@const done = doneIn(story)}
-				<li class="border-t border-(--hairline)">
+	<section class="flex flex-col gap-4" aria-labelledby="shelf-heading">
+		<div>
+			<h2 id="shelf-heading" class="text-lg font-semibold">Your bookshelf</h2>
+			<p class="text-sm text-subtle">
+				{shelved.length
+					? `${shelved.length} ${shelved.length === 1 ? 'book' : 'books'} typed from cover to cover`
+					: 'Books you type to the end are shelved here.'}
+			</p>
+		</div>
+		<ul class="shelf">
+			{#each shelved as entry (entry.slug)}
+				<li>
 					<a
-						href={partHref({ story: story.slug, part: openPart(story) })}
-						class="grid grid-cols-[2rem_1fr_auto] items-center gap-x-3 gap-y-1 py-3 hover:bg-surface/60 focus-visible:outline-2 focus-visible:outline-accent sm:grid-cols-[2rem_1fr_10rem_auto]"
+						href={bookHref(entry.slug)}
+						class="spine"
+						style:--height="{Math.min(11, 7 + entry.words / 30_000)}rem"
+						title="{entry.title}, {entry.author}"
 					>
-						<span class="font-mono text-sm text-muted">{story.number}</span>
-						<span class="font-serif text-lg">{story.title}</span>
-						<span class="meter col-start-2 sm:col-start-3" aria-hidden="true">
-							<span style:width="{(done / story.parts) * 100}%"></span>
-						</span>
-						<span class="row-start-1 text-right text-xs text-subtle tabular-nums sm:col-start-4"
-							>{done ? `${done} / ${story.parts}` : `${story.parts} parts`}</span
-						>
+						<span class="truncate">{entry.title}</span>
 					</a>
 				</li>
 			{/each}
-		</ol>
+		</ul>
 	</section>
 
-	<section class="flex max-w-2xl flex-col gap-3 rounded-xl bg-surface p-5 sm:p-6">
+	<section class="flex flex-col gap-4">
+		<h2 class="text-lg font-semibold">All books</h2>
+		<ul class="grid gap-px overflow-hidden rounded-lg bg-(--hairline) sm:grid-cols-2">
+			{#each data.library as entry (entry.slug)}
+				{@const typed = done[entry.slug] ?? 0}
+				<li class="flex bg-paper">
+					<a
+						href={bookHref(entry.slug)}
+						class="flex w-full flex-col gap-2 p-5 hover:bg-surface/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+					>
+						<span class="font-serif text-xl leading-snug font-semibold">{entry.title}</span>
+						<span class="text-sm text-subtle">{entry.author}, {entry.year}</span>
+						<span class="text-sm leading-relaxed text-subtle">{entry.blurb}</span>
+						<span class="mt-auto flex items-center gap-3 pt-2 text-xs text-muted tabular-nums">
+							{#if finished(entry)}
+								<span class="font-medium text-accent">Finished</span>
+							{:else if typed}
+								<span class="meter" aria-hidden="true">
+									<span style:width="{(typed / entry.parts) * 100}%"></span>
+								</span>
+								{typed} of {entry.parts} parts
+							{:else}
+								{entry.parts} parts · about {hours(entry)}
+								{hours(entry) === 1 ? 'hour' : 'hours'}
+							{/if}
+						</span>
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</section>
+
+	<section class="flex max-w-2xl flex-col items-start gap-3 rounded-xl bg-surface p-5 sm:p-6">
 		<h2 class="text-lg font-semibold">Want practice built around your mistakes?</h2>
 		<p class="text-sm leading-relaxed text-subtle">
-			We’re building a five-minute daily plan from your own typing: the keys and letter pairs that
-			slow you down, woven into passages like these. Leave your email to hear when it’s ready.
+			Daily practice drills the letter pairs that slow you down, using real words, then carries on
+			with the book you’re reading. It takes about seven minutes.
 		</p>
-		<WaitlistForm source="read" />
+		<a
+			href={resolve('/practice')}
+			class="mt-1 rounded-md bg-ink px-5 py-2 text-sm font-medium text-paper transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+			>Start today’s practice</a
+		>
 	</section>
-
-	<p class="max-w-2xl text-xs leading-relaxed text-muted">{book.note}</p>
 </main>
 
 <style>
-	/* The track is a lighter step of the fill's own hue, so state reads across the whole bar. */
+	/* Spines stand on a shelf board; taller books are the longer ones. */
+	.shelf {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: 4px;
+		min-height: 8rem;
+		padding: 0 0.75rem;
+		border-bottom: 6px solid var(--color-surface);
+		box-shadow: 0 1px 0 var(--hairline);
+	}
+
+	.spine {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.5rem;
+		height: var(--height);
+		padding: 0.75rem 0;
+		border-radius: 3px 3px 0 0;
+		border-top: 6px solid var(--color-accent);
+		background: var(--color-ink);
+		color: var(--color-paper);
+		font-family: var(--font-serif);
+		font-size: 0.8125rem;
+		writing-mode: vertical-rl;
+		transition: transform 120ms ease-out;
+	}
+
+	.spine:hover,
+	.spine:focus-visible {
+		transform: translateY(-4px);
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
+
 	.meter {
 		display: block;
+		width: 5rem;
 		height: 4px;
 		overflow: hidden;
 		border-radius: 2px;
@@ -122,5 +188,11 @@
 		height: 100%;
 		border-radius: 2px;
 		background: var(--color-accent);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.spine {
+			transition: none;
+		}
 	}
 </style>

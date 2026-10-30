@@ -1,0 +1,92 @@
+[
+	{
+		"slug": "adventures-of-sherlock-holmes",
+		"title": "The Adventures of Sherlock Holmes",
+		"author": "Arthur Conan Doyle",
+		"year": 1892,
+		"blurb": "Twelve cases for the detective and Dr. Watson, from a royal scandal to a speckled band.",
+		"parts": 382,
+		"words": 104347
+	},
+	{
+		"slug": "pride-and-prejudice",
+		"title": "Pride and Prejudice",
+		"author": "Jane Austen",
+		"year": 1813,
+		"blurb": "Elizabeth Bennet, Mr. Darcy, and a family of five daughters to marry off.",
+		"parts": 448,
+		"words": 121547
+	},
+	{
+		"slug": "alices-adventures-in-wonderland",
+		"title": "Alice’s Adventures in Wonderland",
+		"author": "Lewis Carroll",
+		"year": 1865,
+		"blurb": "Down the rabbit-hole, to a mad tea-party and a game of croquet with the Queen.",
+		"parts": 97,
+		"words": 26299
+	},
+	{
+		"slug": "frankenstein",
+		"title": "Frankenstein",
+		"author": "Mary Shelley",
+		"year": 1818,
+		"blurb": "A young scientist builds a living creature, and cannot escape what he has made.",
+		"parts": 273,
+		"words": 74913
+	},
+	{
+		"slug": "the-time-machine",
+		"title": "The Time Machine",
+		"author": "H. G. Wells",
+		"year": 1895,
+		"blurb": "An inventor travels to the year 802,701 and finds what has become of humanity.",
+		"parts": 123,
+		"words": 32287
+	},
+	{
+		"slug": "a-christmas-carol",
+		"title": "A Christmas Carol",
+		"author": "Charles Dickens",
+		"year": 1843,
+		"blurb": "Three spirits visit Ebenezer Scrooge on Christmas Eve.",
+		"parts": 104,
+		"words": 28402
+	},
+	{
+		"slug": "treasure-island",
+		"title": "Treasure Island",
+		"author": "Robert Louis Stevenson",
+		"year": 1883,
+		"blurb": "Young Jim Hawkins, a treasure map, and Long John Silver.",
+		"parts": 246,
+		"words": 67615
+	},
+	{
+		"slug": "dr-jekyll-and-mr-hyde",
+		"title": "Strange Case of Dr Jekyll and Mr Hyde",
+		"author": "Robert Louis Stevenson",
+		"year": 1886,
+		"blurb": "A London lawyer looks into the link between his respectable friend and a violent stranger.",
+		"parts": 98,
+		"words": 25531
+	},
+	{
+		"slug": "the-picture-of-dorian-gray",
+		"title": "The Picture of Dorian Gray",
+		"author": "Oscar Wilde",
+		"year": 1890,
+		"blurb": "A beautiful young man stays young while his portrait ages in his place.",
+		"parts": 290,
+		"words": 78503
+	},
+	{
+		"slug": "the-wonderful-wizard-of-oz",
+		"title": "The Wonderful Wizard of Oz",
+		"author": "L. Frank Baum",
+		"year": 1900,
+		"blurb": "A cyclone carries Dorothy to Oz, and the yellow brick road leads to the Emerald City.",
+		"parts": 144,
+		"words": 39109
+	}
+]

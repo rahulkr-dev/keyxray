@@ -4,7 +4,7 @@
 | ---------------- | ----------------------------------------- |
 | **Status**       | Draft                                     |
 | **Owner**        | Engineering                               |
-| **Last updated** | 2026-10-29                                |
+| **Last updated** | 2026-10-30                                |
 | **Related**      | [PRD](../product/prd.md), [ADRs](../adr/) |
 
 ## 1. Goals and non-goals
@@ -44,19 +44,19 @@ The app is **local-first** ([ADR 0001](../adr/0001-local-first-architecture.md))
 
 ## 3. Stack
 
-| Layer         | Choice                                                                                                                                   | Reason                                                                                                                                                                |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend      | SvelteKit + Svelte 5 + TypeScript + Tailwind                                                                                             | Svelte 5 updates only the characters that change on each keystroke, with low runtime overhead ([ADR 0002](../adr/0002-sveltekit-frontend.md))                         |
-| Typing engine | Framework-agnostic TypeScript module                                                                                                     | Testable on its own; reusable in a future extension or desktop app                                                                                                    |
-| Analysis      | Main thread, after the test ends                                                                                                         | Runs once on a few hundred keystrokes in well under a millisecond, so a Web Worker would add complexity without benefit. Revisit if analysis ever runs during typing. |
-| Local storage | IndexedDB via Dexie                                                                                                                      | Saves instantly, works offline, needs no account                                                                                                                      |
-| Backend       | Supabase + SvelteKit server routes                                                                                                       | Provides auth, Postgres, storage, and row-level security without a custom server ([ADR 0003](../adr/0003-supabase-backend.md))                                        |
-| Database      | Postgres                                                                                                                                 | Holds users, sessions, aggregated stats, progress, and the content catalog                                                                                            |
-| Raw logs      | Compressed session files in Supabase Storage                                                                                             | Keeps the database small while preserving the full dataset                                                                                                            |
-| Content       | Part JSON built by `scripts/build-book.ts`; served from the app's static files for Phase 0, moving to Cloudflare R2 as the library grows | Static files are cached by the CDN with no extra service; R2 keeps downloads free once there are many books                                                           |
-| Hosting       | Cloudflare Pages + Supabase Cloud                                                                                                        | Global edge network; about $0/month while validating, $25–50/month at early traction                                                                                  |
-| Testing       | Vitest + Playwright                                                                                                                      | Engine tests replay recorded keystrokes; end-to-end tests cover cross-browser input                                                                                   |
-| Observability | PostHog + Sentry                                                                                                                         | Product analytics, feature flags, and error tracking                                                                                                                  |
+| Layer         | Choice                                                                                                                                                   | Reason                                                                                                                                                                |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend      | SvelteKit + Svelte 5 + TypeScript + Tailwind                                                                                                             | Svelte 5 updates only the characters that change on each keystroke, with low runtime overhead ([ADR 0002](../adr/0002-sveltekit-frontend.md))                         |
+| Typing engine | Framework-agnostic TypeScript module                                                                                                                     | Testable on its own; reusable in a future extension or desktop app                                                                                                    |
+| Analysis      | Main thread, after the test ends                                                                                                                         | Runs once on a few hundred keystrokes in well under a millisecond, so a Web Worker would add complexity without benefit. Revisit if analysis ever runs during typing. |
+| Local storage | IndexedDB via Dexie                                                                                                                                      | Saves instantly, works offline, needs no account                                                                                                                      |
+| Backend       | Supabase + SvelteKit server routes                                                                                                                       | Provides auth, Postgres, storage, and row-level security without a custom server ([ADR 0003](../adr/0003-supabase-backend.md))                                        |
+| Database      | Postgres                                                                                                                                                 | Holds users, sessions, aggregated stats, progress, and the content catalog                                                                                            |
+| Raw logs      | Compressed session files in Supabase Storage                                                                                                             | Keeps the database small while preserving the full dataset                                                                                                            |
+| Content       | Part JSON built by `scripts/build-books.ts`; served from the app's static files (about 4 MB for ten books), moving to Cloudflare R2 as the library grows | Static files are cached by the CDN with no extra service; R2 keeps downloads free once there are many books                                                           |
+| Hosting       | Cloudflare Pages + Supabase Cloud                                                                                                                        | Global edge network; about $0/month while validating, $25–50/month at early traction                                                                                  |
+| Testing       | Vitest + Playwright                                                                                                                                      | Engine tests replay recorded keystrokes; end-to-end tests cover cross-browser input                                                                                   |
+| Observability | PostHog + Sentry                                                                                                                                         | Product analytics, feature flags, and error tracking                                                                                                                  |
 
 ## 4. Typing engine
 
@@ -92,12 +92,23 @@ type KeystrokeEvent = {
 
 Row-level security restricts each user to their own rows.
 
-## 6. Sync strategy
+## 6. Local storage
+
+IndexedDB holds two tables (`src/lib/storage/db.ts`):
+
+| Table      | Contents                                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------------------------- |
+| `sessions` | Every finished session: mode, layout, source text, stats and the raw keystroke log; `synced` marks uploads |
+| `reviews`  | The spaced-repetition schedule: one row per bigram with its Leitner box, due time and last score           |
+
+Reading progress and the layout preference are still in `localStorage`. The prescription engine reads the latest 20 sessions, so habits that have been fixed fade out of the plan.
+
+## 7. Sync strategy
 
 - **Writes:** every write goes to IndexedDB first. When the user is signed in, a background job pushes unsynced sessions to Supabase.
 - **Conflicts:** sessions are append-only, so they cannot conflict. For aggregated stats, the server recomputes the values from the session data.
 
-## 7. Testing
+## 8. Testing
 
 - **Unit tests (Vitest):**
   - WPM, true WPM, and accuracy calculations
@@ -106,7 +117,7 @@ Row-level security restricts each user to their own rows.
 - **Replay tests:** recorded keystroke fixtures run through the engine, and the resulting stats are checked against expected values.
 - **End-to-end tests (Playwright):** run on Chromium, Firefox, and WebKit, covering IME and dead-key input.
 
-## 8. Open questions
+## 9. Open questions
 
 - [ ] Compression format for keystroke logs: gzip JSON or a compact binary format?
 - [ ] Should we precompute each passage's bigram profile at build time or at upload time?

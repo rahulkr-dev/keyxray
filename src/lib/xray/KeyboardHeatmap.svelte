@@ -90,7 +90,7 @@
 		role="group"
 		aria-label="Keyboard heatmap"
 	>
-		{#each KEYBOARD_ROWS as row, r (r)}
+		{#each KEYBOARD_ROWS[layout.form] as row, r (r)}
 			<div class="row">
 				{#each row as slot, s (s)}
 					{@const stat = slot.code ? byCode.get(slot.code) : undefined}

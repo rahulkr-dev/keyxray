@@ -1,0 +1,45 @@
+{
+	"slug": "a-christmas-carol",
+	"title": "A Christmas Carol",
+	"author": "Charles Dickens",
+	"year": 1843,
+	"blurb": "Three spirits visit Ebenezer Scrooge on Christmas Eve.",
+	"note": "Public domain text from Project Gutenberg, adapted for typing on a standard keyboard: straight quotes, dashes typed as --, and accents removed.",
+	"stories": [
+		{
+			"number": 1,
+			"slug": "marleys-ghost",
+			"title": "Marley's Ghost",
+			"parts": 23,
+			"words": 6414
+		},
+		{
+			"number": 2,
+			"slug": "the-first-of-the-three-spirits",
+			"title": "The First of the Three Spirits",
+			"parts": 22,
+			"words": 6149
+		},
+		{
+			"number": 3,
+			"slug": "the-second-of-the-three-spirits",
+			"title": "The Second of the Three Spirits",
+			"parts": 31,
+			"words": 8199
+		},
+		{
+			"number": 4,
+			"slug": "the-last-of-the-spirits",
+			"title": "The Last of the Spirits",
+			"parts": 20,
+			"words": 5348
+		},
+		{
+			"number": 5,
+			"slug": "the-end-of-it",
+			"title": "The End of It",
+			"parts": 8,
+			"words": 2292
+		}
+	]
+}

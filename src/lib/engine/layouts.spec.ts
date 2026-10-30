@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-	detectLayout,
-	fingerForChar,
-	fingerForCode,
-	KEY_ROWS,
-	LAYOUTS,
-	type Layout
-} from './layouts';
+import { detectLayout, fingerForChar, fingerForCode, LAYOUTS, type Layout } from './layouts';
 
 const PRINTABLE_ASCII = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i));
 
@@ -18,13 +11,31 @@ describe('layouts', () => {
 	});
 
 	it.each(Object.values(LAYOUTS))('$name labels every physical key once', (layout) => {
-		expect(layout.labels.size).toBe(KEY_ROWS.flat().length);
+		expect(layout.labels.size).toBe(layout.rows.flat().length);
+	});
+
+	it('gives ISO layouts the extra key beside left Shift', () => {
+		expect(LAYOUTS.azerty.positionOf('<')).toEqual({ code: 'IntlBackslash', shift: false });
+		expect(LAYOUTS.qwertz.positionOf('>')).toEqual({ code: 'IntlBackslash', shift: true });
+		expect(fingerForChar('<', LAYOUTS.azerty)).toBe('L-pinky');
+	});
+
+	it('marks characters typed with AltGr', () => {
+		expect(LAYOUTS.azerty.positionOf('@')).toEqual({ code: 'Digit0', shift: false, altGr: true });
+		expect(LAYOUTS.qwertz.positionOf('@')).toEqual({ code: 'KeyQ', shift: false, altGr: true });
+	});
+
+	it('prefers the plainer way to type a character found on two keys', () => {
+		// AZERTY has ^ as a dead key and on AltGr+9.
+		expect(LAYOUTS.azerty.positionOf('^')).toEqual({ code: 'BracketLeft', shift: false });
 	});
 
 	it('puts the home-row index letter on the F key in each layout', () => {
 		expect(LAYOUTS.qwerty.positionOf('f')).toEqual({ code: 'KeyF', shift: false });
 		expect(LAYOUTS.colemak.positionOf('t')).toEqual({ code: 'KeyF', shift: false });
 		expect(LAYOUTS.dvorak.positionOf('u')).toEqual({ code: 'KeyF', shift: false });
+		expect(LAYOUTS.azerty.positionOf('f')).toEqual({ code: 'KeyF', shift: false });
+		expect(LAYOUTS.qwertz.positionOf('f')).toEqual({ code: 'KeyF', shift: false });
 	});
 
 	it('marks capitals and symbols as shifted', () => {
@@ -39,6 +50,8 @@ describe('layouts', () => {
 		expect(fingerForChar('e', LAYOUTS.qwerty)).toBe('L-middle');
 		expect(fingerForChar('e', LAYOUTS.colemak)).toBe('R-middle');
 		expect(fingerForChar('e', LAYOUTS.dvorak)).toBe('L-middle');
+		expect(fingerForChar('a', LAYOUTS.azerty)).toBe('L-pinky');
+		expect(fingerForChar('z', LAYOUTS.qwertz)).toBe('R-index');
 	});
 
 	it('returns undefined for characters a layout cannot type', () => {
@@ -60,13 +73,21 @@ describe('detectLayout', () => {
 		expect(detectLayout(typedOn(LAYOUTS.colemak, 'hello'))).toBeNull();
 	});
 
-	it('returns null when no supported layout fits, such as AZERTY', () => {
-		// On AZERTY the physical Q key types "a" and the physical A key types "q".
-		const azerty = typedOn(LAYOUTS.qwerty, SAMPLE).map((e) =>
-			e.key === 'a' ? { ...e, code: 'KeyQ' } : e.key === 'q' ? { ...e, code: 'KeyA' } : e
-		);
+	it('tells QWERTZ from QWERTY by where y and z are', () => {
+		expect(detectLayout(typedOn(LAYOUTS.qwertz, `${SAMPLE} yesterday`))?.id).toBe('qwertz');
+		expect(detectLayout(typedOn(LAYOUTS.qwerty, `${SAMPLE} yesterday`))?.id).toBe('qwerty');
+	});
 
-		expect(detectLayout(azerty)).toBeNull();
+	it('returns null when no supported layout fits, such as Workman', () => {
+		// Workman moves most letters, so no supported layout explains the keystrokes.
+		const workman = 'qdrwbjfup;ashtgyneoizxmcvkl';
+		const qwerty = 'qwertyuiop;asdfghjklzxcvbnm';
+		const events = [...SAMPLE].map((key) => ({
+			key,
+			code: LAYOUTS.qwerty.positionOf(qwerty[workman.indexOf(key)] ?? key)?.code ?? ''
+		}));
+
+		expect(detectLayout(events)).toBeNull();
 	});
 
 	it('ignores IME-composed characters, which have no physical key', () => {

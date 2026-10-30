@@ -1,0 +1,248 @@
+{
+	"slug": "treasure-island",
+	"title": "Treasure Island",
+	"author": "Robert Louis Stevenson",
+	"year": 1883,
+	"blurb": "Young Jim Hawkins, a treasure map, and Long John Silver.",
+	"note": "Public domain text from Project Gutenberg, adapted for typing on a standard keyboard: straight quotes, dashes typed as --, and accents removed.",
+	"stories": [
+		{
+			"number": 1,
+			"slug": "the-old-sea-dog-at-the-admiral-benbow",
+			"title": "The Old Sea-dog at the Admiral Benbow",
+			"parts": 8,
+			"words": 2203
+		},
+		{
+			"number": 2,
+			"slug": "black-dog-appears-and-disappears",
+			"title": "Black Dog Appears and Disappears",
+			"parts": 8,
+			"words": 2243
+		},
+		{
+			"number": 3,
+			"slug": "the-black-spot",
+			"title": "The Black Spot",
+			"parts": 7,
+			"words": 2151
+		},
+		{
+			"number": 4,
+			"slug": "the-sea-chest",
+			"title": "The Sea-chest",
+			"parts": 7,
+			"words": 2134
+		},
+		{
+			"number": 5,
+			"slug": "the-last-of-the-blind-man",
+			"title": "The Last of the Blind Man",
+			"parts": 7,
+			"words": 1849
+		},
+		{
+			"number": 6,
+			"slug": "the-captains-papers",
+			"title": "The Captain's Papers",
+			"parts": 7,
+			"words": 1949
+		},
+		{
+			"number": 7,
+			"slug": "i-go-to-bristol",
+			"title": "I Go to Bristol",
+			"parts": 7,
+			"words": 1816
+		},
+		{
+			"number": 8,
+			"slug": "at-the-sign-of-the-spy-glass",
+			"title": "At the Sign of the Spy-glass",
+			"parts": 6,
+			"words": 1764
+		},
+		{
+			"number": 9,
+			"slug": "powder-and-arms",
+			"title": "Powder and Arms",
+			"parts": 7,
+			"words": 1711
+		},
+		{
+			"number": 10,
+			"slug": "the-voyage",
+			"title": "The Voyage",
+			"parts": 7,
+			"words": 1932
+		},
+		{
+			"number": 11,
+			"slug": "what-i-heard-in-the-apple-barrel",
+			"title": "What I Heard in the Apple-Barrel",
+			"parts": 8,
+			"words": 2062
+		},
+		{
+			"number": 12,
+			"slug": "council-of-war",
+			"title": "Council of War",
+			"parts": 7,
+			"words": 1835
+		},
+		{
+			"number": 13,
+			"slug": "how-i-began-my-shore-adventure",
+			"title": "How I Began My Shore Adventure",
+			"parts": 7,
+			"words": 1788
+		},
+		{
+			"number": 14,
+			"slug": "the-first-blow",
+			"title": "The First Blow",
+			"parts": 7,
+			"words": 1912
+		},
+		{
+			"number": 15,
+			"slug": "the-man-of-the-island",
+			"title": "The Man of the Island",
+			"parts": 8,
+			"words": 2219
+		},
+		{
+			"number": 16,
+			"slug": "narrative-continued-by-the-doctor-how-the-ship-was-abandoned",
+			"title": "Narrative Continued by the Doctor: How the Ship Was Abandoned",
+			"parts": 6,
+			"words": 1634
+		},
+		{
+			"number": 17,
+			"slug": "narrative-continued-by-the-doctor-the-jolly-boats-last-trip",
+			"title": "Narrative Continued by the Doctor: The Jolly-boat's Last Trip",
+			"parts": 6,
+			"words": 1470
+		},
+		{
+			"number": 18,
+			"slug": "narrative-continued-by-the-doctor-end-of-the-first-days-fighting",
+			"title": "Narrative Continued by the Doctor: End of the First Day's Fighting",
+			"parts": 5,
+			"words": 1469
+		},
+		{
+			"number": 19,
+			"slug": "narrative-resumed-by-jim-hawkins-the-garrison-in-the-stockade",
+			"title": "Narrative Resumed by Jim Hawkins: The Garrison in the Stockade",
+			"parts": 7,
+			"words": 1998
+		},
+		{
+			"number": 20,
+			"slug": "silvers-embassy",
+			"title": "Silver's Embassy",
+			"parts": 7,
+			"words": 1884
+		},
+		{
+			"number": 21,
+			"slug": "the-attack",
+			"title": "The Attack",
+			"parts": 7,
+			"words": 1965
+		},
+		{
+			"number": 22,
+			"slug": "how-i-began-my-sea-adventure",
+			"title": "How I Began My Sea Adventure",
+			"parts": 7,
+			"words": 2073
+		},
+		{
+			"number": 23,
+			"slug": "the-ebb-tide-runs",
+			"title": "The Ebb-tide Runs",
+			"parts": 6,
+			"words": 1578
+		},
+		{
+			"number": 24,
+			"slug": "the-cruise-of-the-coracle",
+			"title": "The Cruise of the Coracle",
+			"parts": 7,
+			"words": 1974
+		},
+		{
+			"number": 25,
+			"slug": "i-strike-the-jolly-roger",
+			"title": "I Strike the Jolly Roger",
+			"parts": 6,
+			"words": 1703
+		},
+		{
+			"number": 26,
+			"slug": "israel-hands",
+			"title": "Israel Hands",
+			"parts": 11,
+			"words": 2933
+		},
+		{
+			"number": 27,
+			"slug": "pieces-of-eight",
+			"title": "\"Pieces of Eight\"",
+			"parts": 8,
+			"words": 2156
+		},
+		{
+			"number": 28,
+			"slug": "in-the-enemys-camp",
+			"title": "In the Enemy's Camp",
+			"parts": 10,
+			"words": 2726
+		},
+		{
+			"number": 29,
+			"slug": "the-black-spot-again",
+			"title": "The Black Spot Again",
+			"parts": 8,
+			"words": 2107
+		},
+		{
+			"number": 30,
+			"slug": "on-parole",
+			"title": "On Parole",
+			"parts": 8,
+			"words": 2306
+		},
+		{
+			"number": 31,
+			"slug": "the-treasure-hunt-flints-pointer",
+			"title": "The Treasure-hunt--Flint's Pointer",
+			"parts": 8,
+			"words": 2253
+		},
+		{
+			"number": 32,
+			"slug": "the-treasure-hunt-the-voice-among-the-trees",
+			"title": "The Treasure-hunt--The Voice Among the Trees",
+			"parts": 7,
+			"words": 1943
+		},
+		{
+			"number": 33,
+			"slug": "the-fall-of-a-chieftain",
+			"title": "The Fall of a Chieftain",
+			"parts": 7,
+			"words": 1985
+		},
+		{
+			"number": 34,
+			"slug": "and-last",
+			"title": "And Last",
+			"parts": 7,
+			"words": 1890
+		}
+	]
+}

@@ -1,0 +1,94 @@
+{
+	"slug": "alices-adventures-in-wonderland",
+	"title": "Alice’s Adventures in Wonderland",
+	"author": "Lewis Carroll",
+	"year": 1865,
+	"blurb": "Down the rabbit-hole, to a mad tea-party and a game of croquet with the Queen.",
+	"note": "Public domain text from Project Gutenberg, adapted for typing on a standard keyboard: straight quotes, dashes typed as --, and accents removed.",
+	"stories": [
+		{
+			"number": 1,
+			"slug": "down-the-rabbit-hole",
+			"title": "Down the Rabbit-Hole",
+			"parts": 8,
+			"words": 2141
+		},
+		{
+			"number": 2,
+			"slug": "the-pool-of-tears",
+			"title": "The Pool of Tears",
+			"parts": 8,
+			"words": 2093
+		},
+		{
+			"number": 3,
+			"slug": "a-caucus-race-and-a-long-tale",
+			"title": "A Caucus-Race and a Long Tale",
+			"parts": 6,
+			"words": 1694
+		},
+		{
+			"number": 4,
+			"slug": "the-rabbit-sends-in-a-little-bill",
+			"title": "The Rabbit Sends in a Little Bill",
+			"parts": 9,
+			"words": 2607
+		},
+		{
+			"number": 5,
+			"slug": "advice-from-a-caterpillar",
+			"title": "Advice from a Caterpillar",
+			"parts": 8,
+			"words": 2160
+		},
+		{
+			"number": 6,
+			"slug": "pig-and-pepper",
+			"title": "Pig and Pepper",
+			"parts": 10,
+			"words": 2588
+		},
+		{
+			"number": 7,
+			"slug": "a-mad-tea-party",
+			"title": "A Mad Tea-Party",
+			"parts": 9,
+			"words": 2282
+		},
+		{
+			"number": 8,
+			"slug": "the-queens-croquet-ground",
+			"title": "The Queen's Croquet-Ground",
+			"parts": 9,
+			"words": 2482
+		},
+		{
+			"number": 9,
+			"slug": "the-mock-turtles-story",
+			"title": "The Mock Turtle's Story",
+			"parts": 9,
+			"words": 2266
+		},
+		{
+			"number": 10,
+			"slug": "the-lobster-quadrille",
+			"title": "The Lobster Quadrille",
+			"parts": 7,
+			"words": 2015
+		},
+		{
+			"number": 11,
+			"slug": "who-stole-the-tarts",
+			"title": "Who Stole the Tarts?",
+			"parts": 7,
+			"words": 1872
+		},
+		{
+			"number": 12,
+			"slug": "alices-evidence",
+			"title": "Alice's Evidence",
+			"parts": 7,
+			"words": 2099
+		}
+	]
+}

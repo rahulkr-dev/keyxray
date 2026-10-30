@@ -12,6 +12,7 @@
 	import { BRAND_NAME } from '#lib/brand.ts';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { loadLayout, saveLayout } from '#lib/preferences.ts';
+	import { saveTypingTest } from '#lib/storage/sessions.ts';
 	import TypingSurface from '#lib/typing/TypingSurface.svelte';
 	import { TypingTest } from '#lib/typing/test.svelte.ts';
 	import XRayReport from '#lib/xray/XRayReport.svelte';
@@ -42,6 +43,7 @@
 				saveLayout(layout);
 			}
 
+			saveTypingTest(test, { mode: 'test', layout, source: { kind: 'words' } });
 			const result = analyze(test.log, LAYOUTS[layout], test.stats);
 			track('test_completed', {
 				wpm: Math.round(test.stats.wpm),

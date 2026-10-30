@@ -3,7 +3,8 @@
 	"title": "The Adventures of Sherlock Holmes",
 	"author": "Arthur Conan Doyle",
 	"year": 1892,
-	"note": "Public domain text, adapted for typing on a standard keyboard: straight quotes, dashes typed as --, amounts in pounds spelled out, and accents removed.",
+	"blurb": "Twelve cases for the detective and Dr. Watson, from a royal scandal to a speckled band.",
+	"note": "Public domain text from Project Gutenberg, adapted for typing on a standard keyboard: straight quotes, dashes typed as --, and accents removed.",
 	"stories": [
 		{
 			"number": 1,

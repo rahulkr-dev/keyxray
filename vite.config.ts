@@ -12,7 +12,22 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: adapter({
+				// Listing every static file (`<files>`) would pass Cloudflare's 100-rule limit
+				// once the library's hundreds of JSON files are counted, so books go as one rule.
+				routes: {
+					include: ['/*'],
+					exclude: [
+						'<build>',
+						'<prerendered>',
+						'/books/*',
+						'/og.png',
+						'/logo.svg',
+						'/logo-mark.svg',
+						'/robots.txt'
+					]
+				}
+			})
 		})
 	],
 	test: {
