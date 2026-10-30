@@ -5,11 +5,17 @@ export type SessionMode = 'test' | 'reading' | 'warmup' | 'drill' | 'race' | 'rh
 
 export type PracticeStep = 'warmup' | 'drill' | 'check';
 
+/**
+ * How a practice drill is run: `targeted` drills weak pairs as usual, `accuracy` holds
+ * the cursor on each mistake, and `paced` runs to a metronome just above the typist's pace.
+ */
+export type DrillProtocol = 'targeted' | 'accuracy' | 'paced';
+
 /** Where a session's text came from. */
 export type SessionSource =
 	| { kind: 'words' }
 	| { kind: 'book'; book: string; story: string; part: number }
-	| { kind: 'practice'; step: PracticeStep; targets?: string[] }
+	| { kind: 'practice'; step: PracticeStep; targets?: string[]; protocol?: DrillProtocol }
 	/** A rerun of a test's text against the replay of an earlier run, `ghost`. */
 	| { kind: 'race'; ghost: string }
 	/** A rhythm session paced from `baselineMs`. */

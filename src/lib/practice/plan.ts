@@ -12,7 +12,9 @@ import {
 	type Review,
 	type RichText
 } from '#lib/engine/index.ts';
-import type { StoredSession } from '#lib/storage/db.ts';
+import { progressByDay } from '#lib/progress/history.ts';
+import { detectPlateau, type Plateau } from '#lib/progress/plateau.ts';
+import type { DrillProtocol, StoredSession } from '#lib/storage/db.ts';
 
 /** The profile reads this many of the latest sessions, so habits already fixed fade out. */
 const RECENT_SESSIONS = 20;
@@ -31,6 +33,43 @@ export interface PracticePlan {
 	targets: string[];
 	/** True when nothing is weak enough to target, so the drill works on the slowest pairs. */
 	polishing: boolean;
+	protocol: DrillProtocol;
+	/** The plateau that prompted a change of protocol today, if one did. */
+	switchedFor: Plateau | null;
+}
+
+/** Protocols take turns in this order when speed stalls. */
+const PROTOCOL_ORDER: readonly DrillProtocol[] = ['targeted', 'accuracy', 'paced'];
+/** A protocol gets at least this long before a plateau moves practice on to the next. */
+const PROTOCOL_TRIAL_DAYS = 7;
+
+/**
+ * Today's drill protocol, read from the drills already done. Practice stays on the
+ * current protocol unless speed has plateaued and the protocol has had a week to help.
+ */
+export function chooseProtocol(
+	sessions: readonly StoredSession[],
+	plateau: Plateau | null,
+	now: number
+): { protocol: DrillProtocol; switched: boolean } {
+	const protocols = sessions.flatMap((s) =>
+		s.source.kind === 'practice' && s.source.step === 'drill'
+			? [{ at: s.startedAt, protocol: s.source.protocol ?? 'targeted' }]
+			: []
+	);
+	const current = protocols.at(-1)?.protocol ?? 'targeted';
+
+	// When the current protocol's latest unbroken run of drills began.
+	let since = now;
+	for (let i = protocols.length - 1; i >= 0 && protocols[i].protocol === current; i--) {
+		since = protocols[i].at;
+	}
+
+	if (!plateau || now - since < PROTOCOL_TRIAL_DAYS * DAY_MS) {
+		return { protocol: current, switched: false };
+	}
+	const next = PROTOCOL_ORDER[(PROTOCOL_ORDER.indexOf(current) + 1) % PROTOCOL_ORDER.length];
+	return { protocol: next, switched: true };
 }
 
 /** The typist's recent typing: their latest sessions' letter pairs and typical pace. */
@@ -49,14 +88,18 @@ export function planPractice(
 	const profile = recentProfile(sessions);
 	if (!profile) return null;
 
+	const plateau = detectPlateau(progressByDay(sessions), now);
+	const { protocol, switched } = chooseProtocol(sessions, plateau, now);
+	const approach = { protocol, switchedFor: switched ? plateau : null };
+
 	const targets = chooseTargets(profile, reviews, COMMON_WORDS, now);
-	if (targets.length) return { profile, targets, polishing: false };
+	if (targets.length) return { profile, targets, polishing: false, ...approach };
 
 	const slowest = profile.bigrams
 		.filter((b) => b.attempts >= MIN_ATTEMPTS && COMMON_WORDS.some((w) => w.includes(b.bigram)))
 		.slice(0, 3)
 		.map((b) => b.bigram);
-	return { profile, targets: slowest, polishing: true };
+	return { profile, targets: slowest, polishing: true, ...approach };
 }
 
 export const warmupText = (random: () => number) =>
