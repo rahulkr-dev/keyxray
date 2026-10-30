@@ -6,7 +6,8 @@
 		test,
 		variant = 'lines',
 		paragraphStarts = [0],
-		label = 'Typing test: type the words shown'
+		label = 'Typing test: type the words shown',
+		ghost = null
 	}: {
 		test: TypingTest;
 		/**
@@ -17,6 +18,8 @@
 		/** Character indices where paragraphs begin (page variant). */
 		paragraphStarts?: readonly number[];
 		label?: string;
+		/** Where a replayed run's cursor is, drawn as a second, quieter caret. */
+		ghost?: number | null;
 	} = $props();
 
 	let input: HTMLInputElement;
@@ -26,6 +29,7 @@
 
 	let focused = $state(false);
 	let caret = $state({ x: 0, y: 0 });
+	let ghostCaret = $state<{ x: number; y: number } | null>(null);
 	let scroll = $state(0);
 	let layoutVersion = $state(0);
 
@@ -86,6 +90,22 @@
 				});
 			}
 		}
+	});
+
+	// The ghost caret follows the replay; it never scrolls the text.
+	$effect(() => {
+		void layoutVersion;
+		if (ghost === null) {
+			ghostCaret = null;
+			return;
+		}
+		const target = charEls?.[Math.min(ghost, test.chars.length - 1)] as HTMLElement | undefined;
+		if (!target) return;
+		const atEnd = ghost >= test.chars.length;
+		ghostCaret = {
+			x: target.offsetLeft + (atEnd ? target.offsetWidth : 0),
+			y: target.offsetTop
+		};
 	});
 
 	function onkeydown(e: KeyboardEvent) {
@@ -177,6 +197,10 @@
 					{/each}
 				</span>
 			{/each}
+			{#if ghostCaret}
+				<span class="caret ghost" style:transform="translate({ghostCaret.x}px, {ghostCaret.y}px)"
+				></span>
+			{/if}
 			<span
 				class="caret"
 				class:blink={test.phase === 'ready'}
@@ -274,6 +298,14 @@
 
 	.caret.blink {
 		animation: blink 1s step-end infinite;
+	}
+
+	/* The ghost is wider and quieter than the typist's caret, so the two never blur together. */
+	.caret.ghost {
+		width: 3px;
+		margin-left: -1.5px;
+		background: var(--color-subtle);
+		opacity: 0.55;
 	}
 
 	@keyframes blink {

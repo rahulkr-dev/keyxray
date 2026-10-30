@@ -56,6 +56,12 @@ export class TypingTest {
 		return this.#session.log;
 	}
 
+	/** Milliseconds since the first keystroke at `stamp`, on the `now` clock's timeline. */
+	elapsedAt(stamp: number): number {
+		if (this.phase === 'finished') return this.elapsedMs;
+		return this.#session.elapsedAt(stamp);
+	}
+
 	restart(): void {
 		this.#stopTimer();
 		this.#session = new TypingSession(this.#makeText());

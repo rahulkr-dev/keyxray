@@ -30,6 +30,8 @@ export interface AnalyticsEvents {
 	practice_started: { targets: number; polishing: boolean; has_passage: boolean };
 	practice_step_completed: { step: string; wpm: number; accuracy: number };
 	practice_completed: { improved: boolean; first: boolean };
+	race_started: Record<string, never>;
+	race_finished: { won: boolean; margin_wpm: number };
 }
 
 export type EventName = keyof AnalyticsEvents;

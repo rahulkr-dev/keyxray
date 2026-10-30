@@ -36,6 +36,15 @@ export function saveTypingTest(
 	});
 }
 
+/** How many sessions of `mode` are stored, without loading their logs. */
+export async function countSessions(mode: SessionMode): Promise<number> {
+	try {
+		return (await localDb()?.sessions.where('mode').equals(mode).count()) ?? 0;
+	} catch {
+		return 0;
+	}
+}
+
 /** Every stored session, oldest first. */
 export async function loadSessions(): Promise<StoredSession[]> {
 	try {

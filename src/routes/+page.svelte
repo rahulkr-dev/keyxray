@@ -12,7 +12,8 @@
 	import { BRAND_NAME } from '#lib/brand.ts';
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { loadLayout, saveLayout } from '#lib/preferences.ts';
-	import { saveTypingTest } from '#lib/storage/sessions.ts';
+	import { resolve } from '$app/paths';
+	import { countSessions, saveTypingTest } from '#lib/storage/sessions.ts';
 	import TypingSurface from '#lib/typing/TypingSurface.svelte';
 	import { TypingTest } from '#lib/typing/test.svelte.ts';
 	import XRayReport from '#lib/xray/XRayReport.svelte';
@@ -61,7 +62,12 @@
 		test.phase === 'finished' && test.stats ? analyze(test.log, LAYOUTS[layout], test.stats) : null
 	);
 
-	onMount(() => (layout = loadLayout()));
+	let canRace = $state(false);
+
+	onMount(async () => {
+		layout = loadLayout();
+		canRace = (await countSessions('test')) > 0;
+	});
 	onDestroy(() => test.destroy());
 
 	// On the results page Tab must move between controls, so Enter starts a new test,
@@ -117,6 +123,11 @@
 				Start typing to begin · <kbd class="font-mono">tab</kbd> new words ·
 				<kbd class="font-mono">esc</kbd> unfocus
 			</p>
+			{#if canRace}
+				<a href={resolve('/race')} class="underline-offset-2 hover:text-ink hover:underline"
+					>Race your best</a
+				>
+			{/if}
 			<label class="flex items-center gap-1.5">
 				Layout
 				<select
