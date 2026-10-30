@@ -4,7 +4,7 @@
 | ---------------- | ----------- |
 | **Status**       | Draft       |
 | **Owner**        | Engineering |
-| **Last updated** | 2026-10-29  |
+| **Last updated** | 2026-10-30  |
 
 Both integrations are optional. With no configuration the app runs fully:
 
@@ -27,7 +27,7 @@ Variables are declared and validated in `src/env.ts`. Copy `.env.example` to `.e
 
    Do **not** use the service-role (secret) key. The app doesn't need it, and the table's security depends on the app using the limited key.
 
-4. View sign-ups in **Table Editor → waitlist**. The `source` column shows which prompt people joined from (`xray`, `read`, `waitlist-page`).
+4. View sign-ups in **Table Editor → waitlist**. The `source` column shows which prompt people joined from. Phase 0 sign-ups came from `xray` and `read`; the form now appears only on `/waitlist` (`waitlist-page`).
 
 The form posts to a server action (`src/routes/waitlist/+page.server.ts`), which validates the address and drops submissions that fill a hidden honeypot field. It works without JavaScript. There is no rate limiting yet; add a Cloudflare rate-limiting rule on `POST /waitlist` before a large launch.
 
@@ -43,13 +43,22 @@ Cookieless mode stores nothing in the visitor's browser, so no consent banner is
 
 ### Events
 
-Defined, with their properties, in `src/lib/analytics/events.ts`. They map to the Phase 0 exit criteria:
+Defined, with their properties, in `src/lib/analytics/events.ts`. They map to the exit criteria in the [roadmap](../product/roadmap.md):
 
-| Question                       | Events                                                     |
-| ------------------------------ | ---------------------------------------------------------- |
-| Do people finish the test?     | `test_completed` ÷ `test_started`                          |
-| Is the X-Ray worth sharing?    | `xray_shared` ÷ `test_completed` where `has_xray`          |
-| Do people want the daily plan? | `email_submitted` where `outcome` is `joined`, by `source` |
-| Do readers get past chapter 3? | `part_completed` by `book_part`                            |
+| Question                       | Events                                                   |
+| ------------------------------ | -------------------------------------------------------- |
+| Do people finish the test?     | `test_completed` ÷ `test_started`                        |
+| Is the X-Ray worth sharing?    | `xray_shared` ÷ `test_completed` where `has_xray`        |
+| Do people activate?            | `practice_completed` where `first` ÷ `test_started`      |
+| Where does practice lose them? | `practice_step_completed` by `step` ÷ `practice_started` |
+| Do readers get past chapter 3? | `part_completed` by `book` and `book_part`               |
+| Which books do people start?   | `book_viewed` and `part_started` by `book`               |
+| Do people want updates?        | `email_submitted` where `outcome` is `joined`            |
+
+Day-7 retention, a Phase 1 exit criterion, can't be measured in cookieless mode, because visits on different days aren't linked (see the trade-off above).
 
 Email addresses and typed text are never sent to analytics.
+
+## End-to-end tests and `.env`
+
+The Playwright preview server runs with `CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false`, so a local `.env` holding real credentials is ignored and tests never post sign-ups or analytics to the real projects. `npm run dev` still reads `.env`.

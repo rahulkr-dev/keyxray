@@ -4,7 +4,7 @@
 | ---------------- | ---------- |
 | **Status**       | Draft      |
 | **Owner**        | Product    |
-| **Last updated** | 2026-10-29 |
+| **Last updated** | 2026-10-30 |
 
 See the [PRD](prd.md) for feature definitions.
 
@@ -28,14 +28,14 @@ See the [PRD](prd.md) for feature definitions.
 
 **Goal:** Deliver a complete core loop of diagnosis, prescription, and practice.
 
-- [ ] Typing engine: precise timing, IME and dead-key handling, a finger map for each layout
-- [ ] Raw keystroke log saved for every session
-- [ ] Keyboard X-Ray report
-- [ ] Prescription engine v1: weak-bigram scoring, a filtered word list, and simple spaced repetition
-- [ ] Daily session flow: warm-up → drill → passage → test
-- [ ] Library of 10 public-domain books with a bookshelf
-- [ ] Progress chart
-- [ ] Local-first storage, with an optional account for syncing
+- [x] Typing engine: precise timing, IME and dead-key handling, a finger map for each layout
+- [x] Raw keystroke log saved for every session
+- [x] Keyboard X-Ray report
+- [x] Prescription engine v1: weak-bigram scoring, a filtered word list, and simple spaced repetition
+- [x] Daily session flow: warm-up → drill → passage → test
+- [x] Library of 10 public-domain books with a bookshelf
+- [x] Progress chart
+- [ ] Local-first storage, with an optional account for syncing (local storage done; accounts and sync to come)
 
 **Not included:** social features, payments, rhythm mode.
 
