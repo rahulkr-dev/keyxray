@@ -25,6 +25,8 @@ export interface TypingTestOptions {
 	stopOnError?: boolean;
 	/** Indentation after a newline is skipped, for code. */
 	autoIndent?: boolean;
+	/** Letters typed without their accents count as correct. */
+	accentInsensitive?: boolean;
 }
 
 /**
@@ -52,10 +54,11 @@ export class TypingTest {
 		makeText = () => randomWords(WORD_COUNT).join(' '),
 		now = () => performance.now(),
 		stopOnError = false,
-		autoIndent = false
+		autoIndent = false,
+		accentInsensitive = false
 	}: TypingTestOptions = {}) {
 		this.durationMs = durationMs;
-		this.#sessionOptions = { stopOnError, autoIndent };
+		this.#sessionOptions = { stopOnError, autoIndent, accentInsensitive };
 		this.#makeText = makeText;
 		this.#now = now;
 		this.restart();

@@ -51,6 +51,16 @@ describe('TypingSession', () => {
 		expect(session.log.filter((e) => e.kind === 'backspace')).toHaveLength(1);
 	});
 
+	it('can accept letters typed without their accents', () => {
+		const strict = new TypingSession('café');
+		const loose = new TypingSession('café', { accentInsensitive: true });
+		typeInto(strict, 'cafe');
+		typeInto(loose, 'cafe');
+
+		expect(strict.states[3]).toBe('error');
+		expect(loose.states[3]).toBe('correct');
+	});
+
 	it('resets a backspaced character to pending', () => {
 		const session = new TypingSession('cat');
 		typeInto(session, 'ca\b');

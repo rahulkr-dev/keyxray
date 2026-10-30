@@ -22,9 +22,14 @@ export interface TypingSessionOptions {
 	stopOnError?: boolean;
 	/** After a correct newline, the next line's indentation is skipped, as in an editor. */
 	autoIndent?: boolean;
+	/** A letter typed without its accent (e for é) counts as correct. */
+	accentInsensitive?: boolean;
 }
 
 const isIndent = (char: string) => char === ' ' || char === '\t';
+
+/** A character without accents or other combining marks: é → e, ñ → n, ç → c. */
+const withoutAccent = (char: string) => char.normalize('NFD').replace(/\p{M}/gu, '');
 
 /**
  * Framework-agnostic state for typing one text. The UI feeds it keystrokes with
@@ -41,14 +46,20 @@ export class TypingSession {
 	#startStamp: number | null = null;
 	readonly #stopOnError: boolean;
 	readonly #autoIndent: boolean;
+	readonly #accentInsensitive: boolean;
 
 	constructor(
 		text: string,
-		{ stopOnError = false, autoIndent = false }: TypingSessionOptions = {}
+		{
+			stopOnError = false,
+			autoIndent = false,
+			accentInsensitive = false
+		}: TypingSessionOptions = {}
 	) {
 		this.text = text;
 		this.#stopOnError = stopOnError;
 		this.#autoIndent = autoIndent;
+		this.#accentInsensitive = accentInsensitive;
 		this.chars = Array.from(text);
 		this.#states = this.chars.map(() => 'pending');
 		this.#everWrong = this.chars.map(() => false);
@@ -86,7 +97,9 @@ export class TypingSession {
 
 		const index = this.#cursor;
 		const expected = this.chars[index];
-		const correct = key === expected;
+		const correct =
+			key === expected ||
+			(this.#accentInsensitive && withoutAccent(key) === withoutAccent(expected));
 
 		if (correct) {
 			this.#states[index] = this.#everWrong[index] ? 'corrected' : 'correct';
