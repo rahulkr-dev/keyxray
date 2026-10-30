@@ -23,3 +23,21 @@ export async function completePart(page: Page): Promise<void> {
 	await page.keyboard.type(await shownText(page));
 	await expect(page.getByText('Part complete')).toBeVisible();
 }
+
+/** Sessions saved in this browser's local database. */
+export async function storedSessions(
+	page: Page
+): Promise<{ mode: string; log: unknown[]; synced: number }[]> {
+	return page.evaluate(
+		() =>
+			new Promise((resolve, reject) => {
+				const open = indexedDB.open('cadence');
+				open.onerror = () => reject(open.error);
+				open.onsuccess = () => {
+					const request = open.result.transaction('sessions').objectStore('sessions').getAll();
+					request.onsuccess = () => resolve(request.result);
+					request.onerror = () => reject(request.error);
+				};
+			})
+	);
+}

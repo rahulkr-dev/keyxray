@@ -1,0 +1,43 @@
+import Dexie, { type EntityTable } from 'dexie';
+import type { KeystrokeEvent, LayoutId, SessionStats } from '#lib/engine/index.ts';
+
+export type SessionMode = 'test' | 'reading';
+
+/** Where a session's text came from. */
+export type SessionSource =
+	{ kind: 'words' } | { kind: 'book'; book: string; story: string; part: number };
+
+/** One finished typing session, with its raw keystroke log. */
+export interface StoredSession {
+	id: string;
+	/** Epoch milliseconds of the first keystroke. */
+	startedAt: number;
+	mode: SessionMode;
+	layout: LayoutId;
+	source: SessionSource;
+	text: string;
+	stats: SessionStats;
+	log: KeystrokeEvent[];
+	/** 1 once uploaded to the signed-in account. A number, because IndexedDB can't index booleans. */
+	synced: 0 | 1;
+}
+
+export class LocalDatabase extends Dexie {
+	sessions!: EntityTable<StoredSession, 'id'>;
+
+	constructor(name: string) {
+		super(name);
+		this.version(1).stores({ sessions: 'id, startedAt, mode, synced' });
+	}
+}
+
+let instance: LocalDatabase | null = null;
+
+/**
+ * This browser's database, or `null` where IndexedDB doesn't exist (on the server).
+ * Everything is saved here first; an account only adds syncing (ADR 0001).
+ */
+export function localDb(): LocalDatabase | null {
+	if (typeof indexedDB === 'undefined') return null;
+	return (instance ??= new LocalDatabase('cadence'));
+}

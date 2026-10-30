@@ -3,6 +3,8 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { track } from '#lib/analytics/index.ts';
+	import { loadLayout } from '#lib/preferences.ts';
+	import { saveTypingTest } from '#lib/storage/sessions.ts';
 	import TypingSurface from '#lib/typing/TypingSurface.svelte';
 	import { TypingTest } from '#lib/typing/test.svelte.ts';
 	import { typingText, type Book, type Part, type PartRef, type StorySummary } from './books.ts';
@@ -48,6 +50,11 @@
 		if (test.phase === 'running') track('part_started', position);
 		if (test.phase !== 'finished' || !test.stats) return;
 		markCompleted(book.slug, ref);
+		saveTypingTest(test, {
+			mode: 'reading',
+			layout: loadLayout(),
+			source: { kind: 'book', book: book.slug, story: ref.story, part: ref.part }
+		});
 		track('part_completed', {
 			...position,
 			wpm: Math.round(test.stats.wpm),

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { completeTest, shownText } from './helpers';
+import { completeTest, shownText, storedSessions } from './helpers';
 
 test('typing marks characters as correct or wrong', async ({ page }) => {
 	await page.goto('/');
@@ -70,6 +70,16 @@ test('finishing the test shows the X-Ray with its finding focused', async ({ pag
 
 	await page.getByText('Show as a table').click();
 	await expect(page.getByRole('table').locator('tbody tr').first()).toBeVisible();
+});
+
+test('a finished test is saved locally with its keystroke log', async ({ page }) => {
+	await completeTest(page);
+
+	await expect.poll(async () => (await storedSessions(page)).length).toBe(1);
+	const [session] = await storedSessions(page);
+	expect(session.mode).toBe('test');
+	expect(session.synced).toBe(0);
+	expect(session.log.length).toBeGreaterThan(100);
 });
 
 test('Enter starts a new test from the results, Tab moves through them', async ({ page }) => {
