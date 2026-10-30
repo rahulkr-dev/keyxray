@@ -366,6 +366,45 @@ function buildStories(source: Source, raw: string): Story[] {
 	});
 }
 
+/** Letter pairs profiled per book: the most common, which are the ones practice targets. */
+const BIGRAMS_PER_BOOK = 120;
+
+/** Counts letter pairs the way the typing engine does: two letters in a row, any case. */
+function countBigrams(text: string, counts = new Map<string, number>()): Map<string, number> {
+	const lower = text.toLowerCase();
+	for (let i = 1; i < lower.length; i++) {
+		const pair = lower[i - 1] + lower[i];
+		if (/^[a-z]{2}$/.test(pair)) counts.set(pair, (counts.get(pair) ?? 0) + 1);
+	}
+	return counts;
+}
+
+/**
+ * Each part's letter-pair profile, so practice can find passages rich in a typist's
+ * weak pairs without downloading the text: the book's most common pairs, then for each
+ * part (keyed `story/part`) its letter count followed by a count per pair.
+ */
+function bigramProfiles(stories: Story[]) {
+	const partText = (part: Part) => part.paragraphs.join(' ');
+	const totals = new Map<string, number>();
+	for (const part of stories.flatMap((s) => s.parts)) countBigrams(partText(part), totals);
+	const pairs = [...totals]
+		.sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
+		.slice(0, BIGRAMS_PER_BOOK)
+		.map(([pair]) => pair);
+
+	const parts: Record<string, number[]> = {};
+	for (const story of stories) {
+		story.parts.forEach((part, i) => {
+			const text = partText(part);
+			const counts = countBigrams(text);
+			const letters = text.replace(/[^a-z]/gi, '').length;
+			parts[`${story.slug}/${i + 1}`] = [letters, ...pairs.map((pair) => counts.get(pair) ?? 0)];
+		});
+	}
+	return { pairs, parts };
+}
+
 const NOTE =
 	'Public domain text from Project Gutenberg, adapted for typing on a standard keyboard: straight quotes, dashes typed as --, and accents removed.';
 
@@ -398,6 +437,7 @@ const library = SOURCES.map((source) => {
 	const { slug, title, author, year, blurb } = source;
 	const book = { slug, title, author, year, blurb, note: NOTE, stories: summaries };
 	writeFileSync(join(dir, 'book.json'), JSON.stringify(book, null, '\t') + '\n');
+	writeFileSync(join(dir, 'bigrams.json'), JSON.stringify(bigramProfiles(stories)));
 
 	const sizes = stories.flatMap((s) => s.parts.map((p) => p.words)).sort((a, b) => a - b);
 	console.log(
