@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { completePart } from './helpers';
+import { completePart, seededSession, seedSessions } from './helpers';
 
 const SHERLOCK = '/read/adventures-of-sherlock-holmes';
 
@@ -58,4 +58,14 @@ test('a part or book that does not exist is a 404', async ({ page }) => {
 		expect(response?.status(), path).toBe(404);
 	}
 	await expect(page.getByRole('link', { name: /typing test/i }).first()).toBeVisible();
+});
+
+test('a book’s contents point out chapters good for your weak pairs', async ({ page }) => {
+	await page.goto('/progress');
+	await expect(page.getByText('Nothing to show yet')).toBeVisible();
+	await seedSessions(page, [seededSession(1, 60, { slowPairs: ['ou'] })]);
+	await page.goto('/read/treasure-island');
+
+	await expect(page.getByText('Good practice for').first()).toBeVisible();
+	await expect(page.locator('li code', { hasText: 'ou' }).first()).toBeVisible();
 });

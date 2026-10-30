@@ -46,14 +46,14 @@ See the [PRD](prd.md) for feature definitions.
 
 ## Phase 2: Retention (weeks 9–14)
 
-- [ ] Rhythm mode
-- [ ] Ghost replay
-- [ ] Plateau detection and automatic protocol switching
-- [ ] Adaptive passage selection, based on each passage's bigram coverage
-- [ ] Bring your own text: paste, URL, and EPUB import
-- [ ] Code mode
-- [ ] Language mode (first two languages)
-- [ ] Layout-switch programs (for example, a 30-day Colemak transition)
+- [x] Rhythm mode
+- [x] Ghost replay
+- [x] Plateau detection and automatic protocol switching
+- [x] Adaptive passage selection, based on each passage's bigram coverage
+- [x] Bring your own text: paste, URL, and EPUB import
+- [x] Code mode
+- [x] Language mode (first two languages: Spanish and French)
+- [x] Layout-switch programs (for example, a 30-day Colemak transition)
 
 **Exit criteria:**
 

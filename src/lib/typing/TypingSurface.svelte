@@ -1,22 +1,36 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import type { Layout } from '#lib/engine/index.ts';
 	import type { TypingTest } from './test.svelte';
 
 	let {
 		test,
 		variant = 'lines',
 		paragraphStarts = [0],
-		label = 'Typing test: type the words shown'
+		label = 'Typing test: type the words shown',
+		ghost = null,
+		wordTitle,
+		remap
 	}: {
 		test: TypingTest;
 		/**
 		 * `lines`: a three-line window that scrolls itself, for the timed test.
 		 * `page`: the whole passage set as paragraphs, with the page scrolling to follow.
+		 * `code`: lines kept as written, in monospace; Enter types the newlines.
 		 */
-		variant?: 'lines' | 'page';
+		variant?: 'lines' | 'page' | 'code';
 		/** Character indices where paragraphs begin (page variant). */
 		paragraphStarts?: readonly number[];
 		label?: string;
+		/** Where a replayed run's cursor is, drawn as a second, quieter caret. */
+		ghost?: number | null;
+		/** A tooltip for each word, such as its translation, shown on hover. */
+		wordTitle?: (word: string) => string | undefined;
+		/**
+		 * Types each physical key as this layout would, whatever the computer is set to,
+		 * so a new layout can be learned before switching to it.
+		 */
+		remap?: Layout;
 	} = $props();
 
 	let input: HTMLInputElement;
@@ -26,6 +40,7 @@
 
 	let focused = $state(false);
 	let caret = $state({ x: 0, y: 0 });
+	let ghostCaret = $state<{ x: number; y: number } | null>(null);
 	let scroll = $state(0);
 	let layoutVersion = $state(0);
 
@@ -33,7 +48,22 @@
 	 * Groups characters into words, each keeping its trailing space so lines wrap
 	 * between words, and words into paragraphs.
 	 */
+	/** For code: each line with the newline that ends it, so every character has an element. */
+	const codeLines = $derived.by(() => {
+		if (variant !== 'code') return [];
+		const result: { start: number; chars: readonly string[] }[] = [];
+		let start = 0;
+		test.chars.forEach((char, i) => {
+			if (char === '\n' || i === test.chars.length - 1) {
+				result.push({ start, chars: test.chars.slice(start, i + 1) });
+				start = i + 1;
+			}
+		});
+		return result;
+	});
+
 	const paragraphs = $derived.by(() => {
+		if (variant === 'code') return [];
 		const starts = new Set(paragraphStarts);
 		const result: { start: number; chars: readonly string[] }[][] = [];
 		let start = 0;
@@ -88,6 +118,22 @@
 		}
 	});
 
+	// The ghost caret follows the replay; it never scrolls the text.
+	$effect(() => {
+		void layoutVersion;
+		if (ghost === null) {
+			ghostCaret = null;
+			return;
+		}
+		const target = charEls?.[Math.min(ghost, test.chars.length - 1)] as HTMLElement | undefined;
+		if (!target) return;
+		const atEnd = ghost >= test.chars.length;
+		ghostCaret = {
+			x: target.offsetLeft + (atEnd ? target.offsetWidth : 0),
+			y: target.offsetTop
+		};
+	});
+
 	function onkeydown(e: KeyboardEvent) {
 		if (e.key === 'Tab') {
 			// In the test, Tab means "new words". In a passage it moves focus as usual,
@@ -105,6 +151,12 @@
 		// Dead keys and IME composition arrive through `compositionend` and `input` instead.
 		if (e.isComposing || e.key === 'Dead' || e.key === 'Process') return;
 
+		if (e.key === 'Enter' && variant === 'code') {
+			e.preventDefault();
+			test.type('\n', e.code, e.timeStamp);
+			return;
+		}
+
 		if (e.key === 'Backspace') {
 			e.preventDefault();
 			test.backspace(e.code, e.timeStamp, e.ctrlKey || e.altKey || e.metaKey);
@@ -112,6 +164,13 @@
 		}
 		// Leave browser shortcuts alone; AltGr reports as Ctrl+Alt, so let that through.
 		if (e.metaKey || (e.ctrlKey && !e.altKey)) return;
+
+		const remapped = remap && !e.altKey ? remap.charAt(e.code, e.shiftKey) : undefined;
+		if (remapped) {
+			e.preventDefault();
+			test.type(remapped, e.code, e.timeStamp);
+			return;
+		}
 
 		if ([...e.key].length === 1) {
 			e.preventDefault();
@@ -165,10 +224,20 @@
 
 	<div class="viewport" class:unfocused={!focused && test.phase !== 'finished'} aria-hidden="true">
 		<div class="lines" bind:this={lines} style:transform="translateY({-scroll}px)">
+			{#each codeLines as line (line.start)}
+				<span class="code-line">
+					{#each line.chars as char, j (j)}
+						{@const i = line.start + j}
+						<span class="char {test.states[i]}" class:newline={char === '\n'}
+							>{char === '\n' ? '↵' : char}</span
+						>
+					{/each}
+				</span>
+			{/each}
 			{#each paragraphs as paragraph (paragraph[0].start)}
 				<span class="paragraph">
 					{#each paragraph as word (word.start)}
-						<span class="word">
+						<span class="word" title={wordTitle?.(word.chars.join('').trim())}>
 							{#each word.chars as char, j (j)}
 								{@const i = word.start + j}
 								<span class="char {test.states[i]}">{char}</span>
@@ -177,6 +246,10 @@
 					{/each}
 				</span>
 			{/each}
+			{#if ghostCaret}
+				<span class="caret ghost" style:transform="translate({ghostCaret.x}px, {ghostCaret.y}px)"
+				></span>
+			{/if}
 			<span
 				class="caret"
 				class:blink={test.phase === 'ready'}
@@ -201,6 +274,31 @@
 		font-size: clamp(1.25rem, 3.2vw, 1.75rem);
 		height: calc(var(--line) * 3);
 		overflow: hidden;
+	}
+
+	.variant-code .viewport {
+		--line: 1.65em;
+		font-family: var(--font-mono);
+		font-size: clamp(0.95rem, 2vw, 1.15rem);
+	}
+
+	/* Long lines wrap on narrow screens rather than pushing the page sideways. */
+	.code-line {
+		display: block;
+		min-height: var(--line);
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		tab-size: 4;
+	}
+
+	.char.newline {
+		opacity: 0.45;
+		font-size: 0.8em;
+	}
+
+	/* Indentation skipped on the typist's behalf. */
+	.char.auto {
+		color: var(--color-muted);
 	}
 
 	.variant-page .viewport {
@@ -274,6 +372,14 @@
 
 	.caret.blink {
 		animation: blink 1s step-end infinite;
+	}
+
+	/* The ghost is wider and quieter than the typist's caret, so the two never blur together. */
+	.caret.ghost {
+		width: 3px;
+		margin-left: -1.5px;
+		background: var(--color-subtle);
+		opacity: 0.55;
 	}
 
 	@keyframes blink {

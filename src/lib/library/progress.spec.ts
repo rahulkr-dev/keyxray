@@ -15,6 +15,21 @@ describe('lastReadBook', () => {
 		expect(lastReadBook(sessions)).toBe('treasure-island');
 	});
 
+	it('ignores passages practice picked out of reading order', () => {
+		const sessions = [
+			session({ kind: 'book', book: 'frankenstein', story: 'letter-1', part: 1 }),
+			session({
+				kind: 'book',
+				book: 'treasure-island',
+				story: 'the-voyage',
+				part: 2,
+				adaptive: true
+			})
+		];
+
+		expect(lastReadBook(sessions)).toBe('frankenstein');
+	});
+
 	it('is null before any reading', () => {
 		expect(lastReadBook([session({ kind: 'words' })])).toBeNull();
 	});

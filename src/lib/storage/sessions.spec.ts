@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { computeStats, TypingSession } from '#lib/engine/index.ts';
 import { typeInto } from '#lib/engine/testing.ts';
 import { localDb } from './db';
-import { loadSessions, saveSession, type NewSession } from './sessions';
+import { countSessions, loadSessions, saveSession, type NewSession } from './sessions';
 
 function finishedSession(text: string, startedAt: number): NewSession {
 	const session = new TypingSession(text);
@@ -32,6 +32,14 @@ describe('sessions', () => {
 		expect(loaded.id).toBe(saved!.id);
 		expect(loaded.log).toHaveLength(5);
 		expect(loaded.log[1]).toMatchObject({ key: 'e', expected: 'e', index: 1 });
+	});
+
+	it('counts sessions by mode', async () => {
+		await saveSession(finishedSession('one', 1000));
+		await saveSession({ ...finishedSession('two', 2000), mode: 'drill' });
+
+		expect(await countSessions('test')).toBe(1);
+		expect(await countSessions('race')).toBe(0);
 	});
 
 	it('loads sessions oldest first', async () => {

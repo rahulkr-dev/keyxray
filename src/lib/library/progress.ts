@@ -37,8 +37,11 @@ export function markCompleted(book: string, ref: PartRef): ReadingProgress {
 	return next;
 }
 
-/** The book of the latest reading session, from sessions ordered oldest first. */
+/**
+ * The book of the latest reading session, from sessions ordered oldest first. Passages
+ * practice picked out of reading order don't count as reading the book.
+ */
 export function lastReadBook(sessions: readonly StoredSession[]): string | null {
-	const source = sessions.findLast((s) => s.source.kind === 'book')?.source;
+	const source = sessions.findLast((s) => s.source.kind === 'book' && !s.source.adaptive)?.source;
 	return source?.kind === 'book' ? source.book : null;
 }

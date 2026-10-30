@@ -2,13 +2,20 @@
 	import { onDestroy, onMount, tick, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { track } from '#lib/analytics/index.ts';
-	import type { Review, RichText as Rich, SessionStats } from '#lib/engine/index.ts';
-	import { FIRST_BOOK_SLUG, typingText } from '#lib/library/books.ts';
+	import {
+		paceWpm,
+		RHYTHM_PACE,
+		type Review,
+		type RichText as Rich,
+		type SessionStats
+	} from '#lib/engine/index.ts';
+	import { typingText } from '#lib/library/books.ts';
 	import { lastReadBook, markCompleted } from '#lib/library/progress.ts';
 	import { loadLayout } from '#lib/preferences.ts';
 	import type { PracticeStep } from '#lib/storage/db.ts';
 	import { loadReviews, saveReviews } from '#lib/storage/reviews.ts';
 	import { loadSessions, saveTypingTest } from '#lib/storage/sessions.ts';
+	import Metronome from '#lib/rhythm/Metronome.svelte';
 	import TypingSurface from '#lib/typing/TypingSurface.svelte';
 	import { TypingTest } from '#lib/typing/test.svelte.ts';
 	import RichText from '#lib/xray/RichText.svelte';
@@ -21,11 +28,13 @@
 		practisedToday,
 		reviewDrill,
 		warmupText,
+		weakPairWeights,
 		type PracticeInsight,
 		type PracticePlan,
 		type TargetResult
 	} from './plan.ts';
-	import { loadNextPassage, type Passage } from './passage.ts';
+	import OtherModes from './OtherModes.svelte';
+	import { loadAdaptivePassage, loadNextPassage, type Passage } from './passage.ts';
 
 	type StepId = PracticeStep | 'passage';
 	interface Step {
@@ -54,6 +63,16 @@
 	const codes = (bigrams: readonly string[]): Rich =>
 		bigrams.flatMap((code, i) => (i ? [', ', { code }] : [{ code }]));
 
+	/** Paced drills run just above the typist's usual pace, like a rhythm push block. */
+	const drillPaceMs = $derived(plan ? plan.profile.baselineMs * RHYTHM_PACE.push : 0);
+
+	/** What the drill asks for, by protocol. */
+	const DRILL_APPROACH = {
+		targeted: [],
+		accuracy: ['Accuracy first: each mistake has to be fixed before you move on. '],
+		paced: ['Paced: keep to the beat, just above your usual speed. ']
+	} as const;
+
 	const steps = $derived.by((): Step[] => {
 		if (!plan) return [];
 		return [
@@ -61,14 +80,23 @@
 			{
 				id: 'drill',
 				title: 'Drill',
-				description: ['Real words built around ', ...codes(plan.targets)]
+				description: [
+					...DRILL_APPROACH[plan.protocol],
+					'Real words built around ',
+					...codes(plan.targets)
+				]
 			},
 			...(passage
 				? [
 						{
 							id: 'passage' as const,
 							title: 'Passage',
-							description: [`${passage.bookTitle}: ${passage.storyTitle}, part ${passage.ref.part}`]
+							description: [
+								...(passage.pickedFor
+									? ['Picked for your ', ...codes(passage.pickedFor), ': ']
+									: []),
+								`${passage.bookTitle}, ${passage.storyTitle}, part ${passage.ref.part}`
+							]
 						}
 					]
 				: []),
@@ -79,11 +107,15 @@
 
 	onMount(async () => {
 		const [sessions, stored] = await Promise.all([loadSessions(), loadReviews()]);
-		// The passage carries on with whichever book was read last.
-		passage = await loadNextPassage(lastReadBook(sessions) ?? FIRST_BOOK_SLUG);
 		const now = Date.now();
 		reviews = stored;
 		plan = planPractice(sessions, stored, now);
+		// The passage carries on with the book being read. With none in progress, practice
+		// picks the part of the library richest in the typist's weak pairs.
+		const reading = lastReadBook(sessions);
+		passage =
+			(reading ? await loadNextPassage(reading) : null) ??
+			(plan ? await loadAdaptivePassage(weakPairWeights(plan.profile, plan.targets)) : null);
 		doneToday = practisedToday(sessions, now);
 		firstPractice = !sessions.some((s) => s.source.kind === 'practice');
 		phase = plan ? 'intro' : 'empty';
@@ -100,7 +132,8 @@
 			case 'drill':
 				return new TypingTest({
 					durationMs: null,
-					makeText: () => drillText(plan!.targets, Math.random)
+					makeText: () => drillText(plan!.targets, Math.random),
+					stopOnError: plan!.protocol === 'accuracy'
 				});
 			case 'passage': {
 				const { text } = typingText(passage!.part);
@@ -123,7 +156,8 @@
 			track('practice_started', {
 				targets: plan.targets.length,
 				polishing: plan.polishing,
-				has_passage: passage !== null
+				has_passage: passage !== null,
+				protocol: plan.protocol
 			});
 		}
 	}
@@ -145,11 +179,17 @@
 		});
 
 		if (id === 'passage' && passage) {
-			markCompleted(passage.book, passage.ref);
+			// A passage picked from outside the reading order leaves the bookmark alone.
+			if (!passage.pickedFor) markCompleted(passage.book, passage.ref);
 			saveTypingTest(finished, {
 				mode: 'reading',
 				layout,
-				source: { kind: 'book', book: passage.book, ...passage.ref }
+				source: {
+					kind: 'book',
+					book: passage.book,
+					...passage.ref,
+					...(passage.pickedFor ? { adaptive: true } : {})
+				}
 			});
 		} else if (id !== 'passage') {
 			saveTypingTest(finished, {
@@ -158,7 +198,7 @@
 				source: {
 					kind: 'practice',
 					step: id,
-					...(id === 'drill' ? { targets: plan!.targets } : {})
+					...(id === 'drill' ? { targets: plan!.targets, protocol: plan!.protocol } : {})
 				}
 			});
 		}
@@ -216,6 +256,7 @@
 			>Take the typing test</a
 		>
 	</section>
+	<div class="mt-12 max-w-2xl"><OtherModes /></div>
 {:else if phase === 'intro' && plan}
 	<section class="flex max-w-2xl flex-col gap-8 pt-6">
 		<header class="flex flex-col gap-3">
@@ -230,6 +271,13 @@
 			<p class="leading-relaxed text-subtle">
 				About seven minutes, in {steps.length} short steps. Aim for steady and accurate; speed follows.
 			</p>
+			{#if plan.switchedFor}
+				{@const wpm = Math.round(plan.switchedFor.recentWpm)}
+				<p class="rounded-md bg-surface p-3 text-sm leading-relaxed">
+					Your speed has held at about {wpm} wpm for two weeks, so the drill is trying a new approach.
+					<RichText parts={DRILL_APPROACH[plan.protocol]} />
+				</p>
+			{/if}
 			{#if doneToday}
 				<p class="text-sm text-muted">
 					You’ve already practised today. Another round is fine, and so is a rest.
@@ -259,6 +307,8 @@
 			</button>
 			<span class="text-xs text-muted">or press <kbd class="font-mono">enter</kbd></span>
 		</div>
+
+		<OtherModes />
 	</section>
 {:else if phase === 'step' && test && step}
 	<!-- A passage is set as a page of prose; word steps use the full width, like the test. -->
@@ -267,7 +317,13 @@
 			<p class="text-xs font-semibold tracking-widest text-accent uppercase">
 				Step {current + 1} of {steps.length} · {step.title}
 			</p>
-			<p class="text-sm text-subtle"><RichText parts={step.description} /></p>
+			<p class="flex items-center gap-2 text-sm text-subtle">
+				{#if step.id === 'drill' && plan?.protocol === 'paced'}
+					<Metronome intervalMs={drillPaceMs} push />
+					<span class="sr-only">Pace: {Math.round(paceWpm(drillPaceMs))} words per minute.</span>
+				{/if}
+				<span><RichText parts={step.description} /></span>
+			</p>
 		</header>
 
 		{#if step.id === 'check'}
@@ -371,6 +427,8 @@
 			>
 			<a href={resolve('/read')} class="text-sm text-subtle hover:text-ink">Keep reading</a>
 		</div>
+
+		<OtherModes />
 	</section>
 {/if}
 

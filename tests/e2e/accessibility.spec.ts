@@ -74,6 +74,26 @@ const states: [string, (page: Page) => Promise<void>][] = [
 			await page.getByRole('group', { name: /Words per minute by day/ }).focus();
 		}
 	],
+	[
+		'race',
+		async (page) => {
+			await completeTest(page);
+			await page.goto('/race');
+			await expect(page.getByText('Its caret is the faint one.')).toBeVisible();
+		}
+	],
+	[
+		'rhythm',
+		async (page) => {
+			await completeTest(page);
+			await page.goto('/rhythm');
+			await expect(page.getByText('Rhythm · block 1 of 4')).toBeVisible();
+		}
+	],
+	['code', (page) => page.goto('/code').then(() => undefined)],
+	['your texts', (page) => page.goto('/texts').then(() => undefined)],
+	['languages', (page) => page.goto('/languages').then(() => undefined)],
+	['switch layouts', (page) => page.goto('/switch').then(() => undefined)],
 	['not found', (page) => page.goto('/read/nope/1').then(() => undefined)]
 ];
 
@@ -121,7 +141,13 @@ test('pages reflow at 320px wide without sideways scrolling', async ({ page }) =
 		'/read/adventures-of-sherlock-holmes',
 		'/read/adventures-of-sherlock-holmes/a-scandal-in-bohemia/1',
 		'/practice',
-		'/progress'
+		'/progress',
+		'/race',
+		'/rhythm',
+		'/code',
+		'/texts',
+		'/languages',
+		'/switch'
 	]) {
 		await page.goto(path);
 		const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);

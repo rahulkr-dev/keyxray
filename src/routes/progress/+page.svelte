@@ -11,6 +11,7 @@
 		type ProgressDay
 	} from '#lib/progress/history.ts';
 	import ProgressChart from '#lib/progress/ProgressChart.svelte';
+	import { detectPlateau } from '#lib/progress/plateau.ts';
 	import { loadReviews } from '#lib/storage/reviews.ts';
 	import { loadSessions } from '#lib/storage/sessions.ts';
 
@@ -32,6 +33,7 @@
 	});
 
 	const change = $derived(wpmChange(days));
+	const plateau = $derived(loaded ? detectPlateau(days, now) : null);
 	const latest = $derived(days.at(-1));
 
 	function nextReview(review: Review): string {
@@ -66,6 +68,12 @@
 					? `Your first week averaged ${Math.round(change.from)} wpm; your latest week, ${Math.round(change.to)}.`
 					: 'Keep practising for a week or so and your trend will show here.'}
 			</p>
+			{#if plateau}
+				<p class="rounded-md bg-surface p-3 text-sm leading-relaxed">
+					Your speed has held at about {Math.round(plateau.recentWpm)} wpm for two weeks. That’s normal;
+					practice changes its approach when it happens, to get you moving again.
+				</p>
+			{/if}
 		</header>
 
 		<dl class="tiles">

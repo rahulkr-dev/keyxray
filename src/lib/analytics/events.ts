@@ -26,10 +26,35 @@ export interface AnalyticsEvents {
 		wpm: number;
 		accuracy: number;
 	};
+	text_imported: { origin: 'paste' | 'file' | 'url'; chapters: number; parts: number };
+	text_part_completed: { wpm: number; accuracy: number };
 	/** Activation is `test_completed` followed by a first `practice_completed`. */
-	practice_started: { targets: number; polishing: boolean; has_passage: boolean };
+	practice_started: {
+		targets: number;
+		polishing: boolean;
+		has_passage: boolean;
+		protocol: string;
+	};
 	practice_step_completed: { step: string; wpm: number; accuracy: number };
 	practice_completed: { improved: boolean; first: boolean };
+	race_started: Record<string, never>;
+	race_finished: { won: boolean; margin_wpm: number };
+	code_completed: { language: string; wpm: number; accuracy: number };
+	switch_started: { layout: string; translate: boolean };
+	switch_lesson_completed: { layout: string; day: number; wpm: number; accuracy: number };
+	language_completed: {
+		language: string;
+		passage: string;
+		accents_optional: boolean;
+		accents_exact: number;
+		accents_total: number;
+	};
+	rhythm_started: { baseline_ms: number };
+	rhythm_completed: {
+		blocks: number;
+		steadiness_ease: number | null;
+		steadiness_push: number | null;
+	};
 }
 
 export type EventName = keyof AnalyticsEvents;

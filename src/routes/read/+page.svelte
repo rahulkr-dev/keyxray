@@ -123,6 +123,13 @@
 		</ul>
 	</section>
 
+	<p class="text-sm text-subtle">
+		Rather type something of your own?
+		<a href={resolve('/texts')} class="text-ink underline underline-offset-2 hover:text-accent"
+			>Add your own text</a
+		>.
+	</p>
+
 	<section class="flex max-w-2xl flex-col items-start gap-3 rounded-xl bg-surface p-5 sm:p-6">
 		<h2 class="text-lg font-semibold">Want practice built around your mistakes?</h2>
 		<p class="text-sm leading-relaxed text-subtle">

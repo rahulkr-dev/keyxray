@@ -5,6 +5,8 @@ import { PAUSE_MS } from './stats';
 export interface Transition {
 	from: string;
 	to: string;
+	/** When `to` was typed, in milliseconds since the session's first keystroke. */
+	at: number;
 	/** Whether `to` was typed wrong. */
 	error: boolean;
 	/**
@@ -35,7 +37,13 @@ export function transitions(log: readonly KeystrokeEvent[]): Transition[] {
 		const gap = event.t - prev.t;
 		// An IME commits a whole composition at once, so its characters share a timestamp.
 		const timed = !error && gap > 0 && gap <= PAUSE_MS;
-		result.push({ from: prev.expected, to: event.expected, error, ms: timed ? gap : null });
+		result.push({
+			from: prev.expected,
+			to: event.expected,
+			at: event.t,
+			error,
+			ms: timed ? gap : null
+		});
 	});
 	return result;
 }

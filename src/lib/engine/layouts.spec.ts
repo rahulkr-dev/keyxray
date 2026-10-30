@@ -54,6 +54,14 @@ describe('layouts', () => {
 		expect(fingerForChar('z', LAYOUTS.qwertz)).toBe('R-index');
 	});
 
+	it('says which character a physical key types', () => {
+		expect(LAYOUTS.colemak.charAt('KeyF', false)).toBe('t');
+		expect(LAYOUTS.colemak.charAt('KeyF', true)).toBe('T');
+		expect(LAYOUTS.dvorak.charAt('KeyS', false)).toBe('o');
+		expect(LAYOUTS.qwerty.charAt('Space', false)).toBe(' ');
+		expect(LAYOUTS.qwerty.charAt('F13', false)).toBeUndefined();
+	});
+
 	it('returns undefined for characters a layout cannot type', () => {
 		expect(fingerForChar('é', LAYOUTS.qwerty)).toBeUndefined();
 	});

@@ -15,7 +15,9 @@
 	<!-- A fresh reader per part, so moving on starts a new typing session. -->
 	{#key `${data.book.slug}/${partKey(data.ref)}`}
 		<PartReader
-			book={data.book}
+			title={data.book.title}
+			progressKey={data.book.slug}
+			source={{ kind: 'book', book: data.book.slug, ...data.ref }}
 			story={data.story}
 			part={data.part}
 			ref={data.ref}

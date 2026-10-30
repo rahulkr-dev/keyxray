@@ -222,6 +222,8 @@ export interface Layout {
 	/** Character printed on each physical key (unshifted), for drawing a keyboard. */
 	labels: ReadonlyMap<string, string>;
 	positionOf(char: string): KeyPosition | undefined;
+	/** The character a physical key types, with or without Shift (AltGr not included). */
+	charAt(code: string, shift: boolean): string | undefined;
 }
 
 const LEVELS = [
@@ -258,7 +260,20 @@ function buildLayout(id: LayoutId, { name, form, rows: chars }: LayoutDefinition
 		});
 	});
 
-	return { id, name, form, rows, labels, positionOf: (char) => positions.get(char) };
+	const typed = new Map<string, string>();
+	for (const [char, position] of positions) {
+		if (!position.altGr) typed.set(`${position.code}:${position.shift}`, char);
+	}
+
+	return {
+		id,
+		name,
+		form,
+		rows,
+		labels,
+		positionOf: (char) => positions.get(char),
+		charAt: (code, shift) => typed.get(`${code}:${shift}`)
+	};
 }
 
 export const LAYOUTS = Object.fromEntries(

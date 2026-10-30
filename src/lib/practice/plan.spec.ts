@@ -3,11 +3,13 @@ import { computeStats, seededRandom, TypingSession } from '#lib/engine/index.ts'
 import { typeTimed } from '#lib/engine/testing.ts';
 import type { SessionSource, StoredSession } from '#lib/storage/db.ts';
 import {
+	chooseProtocol,
 	drillText,
 	planPractice,
 	practiceInsight,
 	practisedToday,
 	reviewDrill,
+	weakPairWeights,
 	type PracticePlan
 } from './plan';
 
@@ -46,7 +48,12 @@ describe('planPractice', () => {
 	it('targets the weak bigrams in recent typing', () => {
 		const plan = planPractice([stored(TEXT, slowOu)], [], NOW)!;
 
-		expect(plan).toMatchObject({ targets: ['ou'], polishing: false });
+		expect(plan).toMatchObject({
+			targets: ['ou'],
+			polishing: false,
+			protocol: 'targeted',
+			switchedFor: null
+		});
 	});
 
 	it('works on the slowest pairs when nothing is weak', () => {
@@ -54,6 +61,20 @@ describe('planPractice', () => {
 
 		expect(plan.polishing).toBe(true);
 		expect(plan.targets).toHaveLength(3);
+	});
+});
+
+describe('weakPairWeights', () => {
+	it('weighs weak pairs by their extra cost and always counts the targets', () => {
+		const plan = planPractice([stored(TEXT, slowOu)], [], NOW)!;
+		const weights = weakPairWeights(plan.profile, plan.targets);
+
+		expect(weights.get('ou')).toBeCloseTo(plan.profile.bigrams[0].score - 1);
+
+		const polishing = planPractice([stored(`${TEXT} ${TEXT}`, even)], [], NOW)!;
+		expect([...weakPairWeights(polishing.profile, polishing.targets).values()]).toEqual([
+			0.25, 0.25, 0.25
+		]);
 	});
 });
 
@@ -106,5 +127,43 @@ describe('practisedToday', () => {
 		];
 
 		expect(practisedToday(sessions, NOW)).toBe(false);
+	});
+});
+
+describe('chooseProtocol', () => {
+	const plateau = { recentWpm: 60, previousWpm: 60 };
+	const drill = (daysAgo: number, protocol?: 'targeted' | 'accuracy' | 'paced') =>
+		stored(TEXT, even, {
+			startedAt: NOW - daysAgo * DAY,
+			source: { kind: 'practice', step: 'drill', targets: ['ou'], protocol }
+		});
+
+	it('starts targeted and stays put while speed climbs', () => {
+		expect(chooseProtocol([], null, NOW)).toEqual({ protocol: 'targeted', switched: false });
+		expect(chooseProtocol([drill(20), drill(1)], null, NOW).protocol).toBe('targeted');
+	});
+
+	it('moves on after a week on a protocol without gains', () => {
+		const sessions = [drill(10), drill(5), drill(1)];
+
+		expect(chooseProtocol(sessions, plateau, NOW)).toEqual({
+			protocol: 'accuracy',
+			switched: true
+		});
+	});
+
+	it('gives a new protocol a week before judging it', () => {
+		const sessions = [drill(20), drill(3, 'accuracy'), drill(1, 'accuracy')];
+
+		expect(chooseProtocol(sessions, plateau, NOW)).toEqual({
+			protocol: 'accuracy',
+			switched: false
+		});
+	});
+
+	it('cycles back to targeted after paced', () => {
+		expect(chooseProtocol([drill(9, 'paced'), drill(1, 'paced')], plateau, NOW).protocol).toBe(
+			'targeted'
+		);
 	});
 });

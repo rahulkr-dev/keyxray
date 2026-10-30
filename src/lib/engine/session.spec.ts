@@ -29,6 +29,42 @@ describe('TypingSession', () => {
 		expect(session.log.filter((e) => e.kind === 'backspace')).toHaveLength(1);
 	});
 
+	it('can hold the cursor on a mistake until it is fixed', () => {
+		const session = new TypingSession('cat', { stopOnError: true });
+		typeInto(session, 'cxxat');
+
+		expect(session.states).toEqual(['correct', 'corrected', 'correct']);
+		expect(session.finished).toBe(true);
+		expect(session.log.filter((e) => e.key !== e.expected)).toHaveLength(2);
+	});
+
+	it('skips indentation after a newline when asked, and backspaces over it at once', () => {
+		const session = new TypingSession('if:\n    go', { autoIndent: true });
+		typeInto(session, 'if:\n');
+
+		expect(session.cursor).toBe(8);
+		expect(session.states.slice(3, 8)).toEqual(['correct', 'auto', 'auto', 'auto', 'auto']);
+
+		session.backspace('Backspace', 9999);
+		expect(session.cursor).toBe(3);
+		expect(session.states.slice(3, 8).every((s) => s === 'pending')).toBe(true);
+		expect(session.log.filter((e) => e.kind === 'backspace')).toHaveLength(1);
+	});
+
+	it('can accept letters typed without their accents', () => {
+		const strict = new TypingSession('café');
+		const loose = new TypingSession('café', { accentInsensitive: true });
+		typeInto(strict, 'cafe');
+		typeInto(loose, 'cafe');
+
+		expect(strict.states[3]).toBe('error');
+		expect(loose.states[3]).toBe('correct');
+
+		const question = new TypingSession('¿Sí?', { accentInsensitive: true });
+		typeInto(question, '?Si?');
+		expect(question.states.every((s) => s === 'correct')).toBe(true);
+	});
+
 	it('resets a backspaced character to pending', () => {
 		const session = new TypingSession('cat');
 		typeInto(session, 'ca\b');
