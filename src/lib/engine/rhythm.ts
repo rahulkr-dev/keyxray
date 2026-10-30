@@ -11,8 +11,11 @@ export interface RhythmBlock {
 	durationMs: number;
 }
 
-/** Ease blocks sit just below the typist's comfortable pace, push blocks just above. */
-const PACE = { ease: 1.15, push: 0.9 } as const;
+/**
+ * Target time between keystrokes as a multiple of the typist's usual time: ease blocks
+ * sit just below their comfortable pace, push blocks just above.
+ */
+export const RHYTHM_PACE = { ease: 1.15, push: 0.9 } as const;
 export const RHYTHM_BLOCK_MS = 20_000;
 const BLOCK_ORDER: readonly RhythmBlockKind[] = ['ease', 'push', 'ease', 'push'];
 
@@ -20,7 +23,7 @@ const BLOCK_ORDER: readonly RhythmBlockKind[] = ['ease', 'push', 'ease', 'push']
 export function rhythmPlan(baselineMs: number): RhythmBlock[] {
 	return BLOCK_ORDER.map((kind, i) => ({
 		kind,
-		targetMs: baselineMs * PACE[kind],
+		targetMs: baselineMs * RHYTHM_PACE[kind],
 		startMs: i * RHYTHM_BLOCK_MS,
 		durationMs: RHYTHM_BLOCK_MS
 	}));

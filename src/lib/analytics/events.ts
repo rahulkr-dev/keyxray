@@ -27,7 +27,12 @@ export interface AnalyticsEvents {
 		accuracy: number;
 	};
 	/** Activation is `test_completed` followed by a first `practice_completed`. */
-	practice_started: { targets: number; polishing: boolean; has_passage: boolean };
+	practice_started: {
+		targets: number;
+		polishing: boolean;
+		has_passage: boolean;
+		protocol: string;
+	};
 	practice_step_completed: { step: string; wpm: number; accuracy: number };
 	practice_completed: { improved: boolean; first: boolean };
 	race_started: Record<string, never>;

@@ -17,6 +17,7 @@
 	import { loadLayout } from '#lib/preferences.ts';
 	import { loadSessions, saveTypingTest } from '#lib/storage/sessions.ts';
 	import TypingSurface from '#lib/typing/TypingSurface.svelte';
+	import Metronome from './Metronome.svelte';
 	import { TypingTest } from '#lib/typing/test.svelte.ts';
 
 	/** Enough words that even a fast pushed block won't run out. */
@@ -141,12 +142,7 @@
 					Rhythm · block {blockIndex + 1} of {plan.length}
 				</p>
 				<p class="flex items-center gap-3 text-lg font-medium">
-					<span
-						class="beat"
-						class:push={block.kind === 'push'}
-						style:animation-duration="{block.targetMs}ms"
-						aria-hidden="true"
-					></span>
+					<Metronome intervalMs={block.targetMs} push={block.kind === 'push'} />
 					{KIND_LABEL[block.kind]}: {formatWpm(block.targetMs)}
 				</p>
 				<p class="text-sm text-subtle" aria-live="polite">
@@ -233,38 +229,6 @@
 {/if}
 
 <style>
-	/* The metronome: a small dot that pulses once per target keystroke. */
-	.beat {
-		display: inline-block;
-		width: 12px;
-		height: 12px;
-		border-radius: 50%;
-		background: var(--color-subtle);
-		animation: beat linear infinite;
-	}
-
-	.beat.push {
-		background: var(--color-accent);
-	}
-
-	@keyframes beat {
-		0% {
-			transform: scale(1.35);
-			opacity: 1;
-		}
-		60%,
-		100% {
-			transform: scale(0.8);
-			opacity: 0.45;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.beat {
-			animation: none;
-		}
-	}
-
 	.segments {
 		display: flex;
 		gap: 4px;
