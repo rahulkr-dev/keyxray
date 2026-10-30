@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { KeystrokeEvent, LayoutId, Review, SessionStats } from '#lib/engine/index.ts';
+import type { Story } from '#lib/library/books.ts';
 
 export type SessionMode = 'test' | 'reading' | 'warmup' | 'drill' | 'race' | 'rhythm';
 
@@ -25,6 +26,8 @@ export type SessionSource =
 	| { kind: 'practice'; step: PracticeStep; targets?: string[]; protocol?: DrillProtocol }
 	/** A rerun of a test's text against the replay of an earlier run, `ghost`. */
 	| { kind: 'race'; ghost: string }
+	/** A part of a text the typist imported. */
+	| { kind: 'text'; text: string; story: string; part: number }
 	/** A rhythm session paced from `baselineMs`. */
 	| { kind: 'rhythm'; baselineMs: number };
 
@@ -43,15 +46,26 @@ export interface StoredSession {
 	synced: 0 | 1;
 }
 
+/** A text the typist brought themselves, split into chapters and parts like a book. */
+export interface UserText {
+	id: string;
+	title: string;
+	origin: { kind: 'paste' } | { kind: 'file'; name: string } | { kind: 'url'; url: string };
+	addedAt: number;
+	stories: Story[];
+}
+
 export class LocalDatabase extends Dexie {
 	sessions!: EntityTable<StoredSession, 'id'>;
 	/** The spaced-repetition schedule, one row per bigram. */
 	reviews!: EntityTable<Review, 'bigram'>;
+	texts!: EntityTable<UserText, 'id'>;
 
 	constructor(name: string) {
 		super(name);
 		this.version(1).stores({ sessions: 'id, startedAt, mode, synced' });
 		this.version(2).stores({ reviews: 'bigram' });
+		this.version(3).stores({ texts: 'id, addedAt' });
 	}
 }
 
