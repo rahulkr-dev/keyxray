@@ -30,14 +30,15 @@ Cookieless mode stores nothing in the visitor's browser, so no consent banner is
 
 Defined, with their properties, in `src/lib/analytics/events.ts`. They map to the exit criteria in the [roadmap](../product/roadmap.md):
 
-| Question                       | Events                                                   |
-| ------------------------------ | -------------------------------------------------------- |
-| Do people finish the test?     | `test_completed` ÷ `test_started`                        |
-| Is the X-Ray worth sharing?    | `xray_shared` ÷ `test_completed` where `has_xray`        |
-| Do people activate?            | `practice_completed` where `first` ÷ `test_started`      |
-| Where does practice lose them? | `practice_step_completed` by `step` ÷ `practice_started` |
-| Do readers get past chapter 3? | `part_completed` by `book` and `book_part`               |
-| Which books do people start?   | `book_viewed` and `part_started` by `book`               |
+| Question                       | Events                                                                                                                  |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Do people finish the test?     | `test_completed` ÷ `test_started`                                                                                       |
+| Is the X-Ray worth sharing?    | `xray_shared` ÷ `test_completed` where `has_xray`                                                                       |
+| Do people activate?            | `practice_completed` where `first` ÷ `test_started`                                                                     |
+| Where does practice lose them? | `practice_step_completed` by `step` ÷ `practice_started`                                                                |
+| Do readers get past chapter 3? | `part_completed` by `book` and `book_part`                                                                              |
+| Which books do people start?   | `book_viewed` and `part_started` by `book`                                                                              |
+| Which Phase 2 modes get used?  | `race_finished`, `rhythm_completed`, `code_completed`, `language_completed`, `switch_lesson_completed`, `text_imported` |
 
 Day-7 retention, a Phase 1 exit criterion, can't be measured in cookieless mode, because visits on different days aren't linked (see the trade-off above).
 
@@ -46,3 +47,7 @@ Email addresses and typed text are never sent to analytics.
 ## End-to-end tests and `.env`
 
 The Playwright preview server runs with `CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false`, so a local `.env` holding real credentials is ignored and tests never post sign-ups or analytics to the real projects. `npm run dev` still reads `.env`.
+
+## Web page import
+
+`POST /api/page` fetches a public web page for the "add a text" form (`src/lib/server/fetch-page.ts`). It answers only requests from the site's own pages, refuses private and internal addresses (redirects included) and non-standard ports, and caps pages at 2 MB and 10 seconds. It has no rate limit of its own; add a Cloudflare rate-limiting rule on `POST /api/page` before a large launch.

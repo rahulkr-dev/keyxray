@@ -145,5 +145,5 @@ Users race a keystroke-by-keystroke replay of their own personal best. There are
 
 - [x] Final product name: keyxray
 - [ ] Launch with both layers, or with the coach alone and add the library in Phase 2?
-- [ ] Which two languages should language mode support first?
+- [x] Which two languages should language mode support first? Spanish and French.
 - [ ] Pro pricing: monthly only, or also annual and lifetime?

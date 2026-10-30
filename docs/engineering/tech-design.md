@@ -100,8 +100,9 @@ IndexedDB holds two tables (`src/lib/storage/db.ts`):
 | ---------- | ---------------------------------------------------------------------------------------------------------- |
 | `sessions` | Every finished session: mode, layout, source text, stats and the raw keystroke log; `synced` marks uploads |
 | `reviews`  | The spaced-repetition schedule: one row per bigram with its Leitner box, due time and last score           |
+| `texts`    | Texts the typist imported (pasted, from a file or a web page), split into chapters and parts like a book   |
 
-Reading progress and the layout preference are still in `localStorage`. The prescription engine reads the latest 20 sessions, so habits that have been fixed fade out of the plan.
+Reading progress, the layout preference, the accents-optional setting and any layout-switch programme are in `localStorage`. Lessons of a layout-switch programme are stored as sessions but left out of the practice profile, since they are typed on another layout. The prescription engine reads the latest 20 sessions, so habits that have been fixed fade out of the plan.
 
 ## 7. Sync strategy
 
@@ -120,5 +121,5 @@ Reading progress and the layout preference are still in `localStorage`. The pres
 ## 9. Open questions
 
 - [ ] Compression format for keystroke logs: gzip JSON or a compact binary format?
-- [ ] Should we precompute each passage's bigram profile at build time or at upload time?
+- [x] Should we precompute each passage's bigram profile at build time or at upload time? At build time: each book has a `bigrams.json` with every part's counts for its 120 most common letter pairs.
 - [ ] How long do we retain logs for users on the free plan?
