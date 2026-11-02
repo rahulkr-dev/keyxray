@@ -6,7 +6,7 @@ Product and engineering documents are in [`docs/`](docs/README.md).
 
 ## Development
 
-Requires Node 24.
+Requires Node 26, the version pinned in `.nvmrc`. Version managers such as nvm or mise can install it from that file.
 
 ```sh
 npm install
