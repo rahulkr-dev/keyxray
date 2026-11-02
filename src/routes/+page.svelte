@@ -13,9 +13,10 @@
 	import PageMeta from '#lib/PageMeta.svelte';
 	import { loadLayout, saveLayout } from '#lib/preferences.ts';
 	import { resolve } from '$app/paths';
-	import { countSessions, saveTypingTest } from '#lib/storage/sessions.ts';
+	import { countSessions, loadSessions, saveTypingTest } from '#lib/storage/sessions.ts';
 	import TypingSurface from '#lib/typing/TypingSurface.svelte';
 	import { TypingTest } from '#lib/typing/test.svelte.ts';
+	import { compareWithPast } from '#lib/xray/comparison.ts';
 	import XRayReport from '#lib/xray/XRayReport.svelte';
 	import type { PageProps } from './$types';
 
@@ -28,12 +29,16 @@
 
 	let layout = $state<LayoutId>('qwerty');
 	let layoutDetected = $state(false);
+	let comparison = $state<string | null>(null);
 
 	$effect(() => {
 		const phase = test.phase;
 		untrack(() => {
 			if (phase === 'running') track('test_started', { layout });
-			if (phase !== 'finished' || !test.stats) return;
+			if (phase !== 'finished' || !test.stats) {
+				comparison = null;
+				return;
+			}
 
 			// The keystrokes reveal the computer's real layout (physical key + character typed),
 			// which beats a selector the typist may never touch or may change by accident.
@@ -44,7 +49,18 @@
 				saveLayout(layout);
 			}
 
-			saveTypingTest(test, { mode: 'test', layout, source: { kind: 'words' } });
+			const { stats } = test;
+			saveTypingTest(test, { mode: 'test', layout, source: { kind: 'words' } }).then(
+				async (saved) => {
+					const sessions = await loadSessions();
+					if (test.phase !== 'finished') return;
+					const earlier = sessions.filter((s) => s.mode === 'test' && s.id !== saved?.id);
+					comparison = compareWithPast(
+						stats,
+						earlier.map((s) => s.stats)
+					);
+				}
+			);
 			const result = analyze(test.log, LAYOUTS[layout], test.stats);
 			track('test_completed', {
 				wpm: Math.round(test.stats.wpm),
@@ -100,6 +116,7 @@
 			stats={test.stats}
 			layout={LAYOUTS[layout]}
 			{layoutDetected}
+			{comparison}
 			onlayoutchange={(id) => {
 				layout = id;
 				saveLayout(id);

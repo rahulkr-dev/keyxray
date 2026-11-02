@@ -79,7 +79,7 @@
 </script>
 
 <button
-	class="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-paper transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+	class="inline-flex items-center gap-2 rounded-md bg-surface px-4 py-2 text-sm font-medium transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
 	onclick={open}
 >
 	<svg aria-hidden="true" viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor">

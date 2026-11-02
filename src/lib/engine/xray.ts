@@ -237,6 +237,14 @@ export function analyze(
 }
 
 /**
+ * The pairs to report, slowest first. Pairs seen only once are too noisy to call slow.
+ * Ranked by measured time, so the order matches the times and multiples shown beside it.
+ */
+export function slowestPairs(pairs: readonly PairStat[]): PairStat[] {
+	return pairs.filter((p) => p.samples >= 2).sort((a, b) => b.meanMs - a.meanMs);
+}
+
+/**
  * Chooses the one headline finding. Rules are checked in order of how actionable the
  * finding is: a specific slow movement, then a struggling finger, then the cost of
  * corrections, then rhythm.
@@ -245,8 +253,8 @@ function pickInsight(xray: Omit<XRay, 'insight'>, stats: SessionStats, layout: L
 	const { baselineMs, keys, pairs, fingers, rhythm } = xray;
 	const ms = (value: number) => `${Math.round(value)} ms`;
 
-	const slow = pairs
-		.filter((p) => p.samples >= 2 && p.meanMs / baselineMs >= SLOW_PAIR_RATIO)
+	const slow = slowestPairs(pairs)
+		.filter((p) => p.meanMs / baselineMs >= SLOW_PAIR_RATIO)
 		.slice(0, 2);
 	if (slow.length) {
 		const ratio = Math.min(...slow.map((p) => p.meanMs / baselineMs));
@@ -259,7 +267,7 @@ function pickInsight(xray: Omit<XRay, 'insight'>, stats: SessionStats, layout: L
 			title: [
 				'Your ',
 				...names,
-				` ${slow.length === 1 ? 'is' : 'are'} ${formatRatio(ratio)} slower than your average`
+				` ${slow.length === 1 ? 'is' : 'are at least'} ${formatRatio(ratio)} slower than your typical pace`
 			],
 			detail: [
 				`Most keystrokes take you about ${ms(baselineMs)}. `,
@@ -310,7 +318,7 @@ function pickInsight(xray: Omit<XRay, 'insight'>, stats: SessionStats, layout: L
 		};
 	}
 
-	const slowest = pairs.find((p) => p.samples >= 2);
+	const [slowest] = slowestPairs(pairs);
 	return {
 		kind: 'balanced',
 		title: ['No single weak spot stands out'],
@@ -318,7 +326,7 @@ function pickInsight(xray: Omit<XRay, 'insight'>, stats: SessionStats, layout: L
 			? [
 					'Your typing is well balanced. Your slowest pair, ',
 					{ code: slowest.pair },
-					`, is ${formatRatio(slowest.meanMs / baselineMs)} your average.`
+					`, is ${formatRatio(slowest.meanMs / baselineMs)} your typical pace.`
 				]
 			: ['Your typing is well balanced.']
 	};

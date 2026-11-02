@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { LAYOUTS, type KeyStat, type Layout, type LayoutId } from '#lib/engine/index.ts';
-	import { KEYBOARD_ROWS, KEYBOARD_UNITS } from './keyboard.ts';
+	import { KEYBOARD_ROWS, KEYBOARD_UNITS, trimToTyped } from './keyboard.ts';
 	import {
 		ERROR_LEGEND,
 		SPEED_LEGEND,
@@ -24,13 +24,23 @@
 		baselineMs: number;
 	} = $props();
 
+	const COMPACT_BELOW_PX = 560;
+
 	type View = 'speed' | 'errors';
 	let view = $state<View>('speed');
 	let active = $state<{ stat: KeyStat; label: string; x: number; y: number } | null>(null);
 	let width = $state(0);
 
 	const byCode = $derived(new Map(keys.map((k) => [k.code, k])));
-	const legend = $derived(view === 'speed' ? SPEED_LEGEND : ERROR_LEGEND);
+	const typed = (code: string) => (byCode.get(code)?.presses ?? 0) > 0;
+	// Narrow screens show only the keys typed, or they would be too small to read or tap.
+	// Otherwise the number row goes when unused, as it is in a test of plain words.
+	const drawing = $derived.by(() => {
+		const rows = KEYBOARD_ROWS[layout.form];
+		if (width > 0 && width < COMPACT_BELOW_PX) return trimToTyped(rows, typed);
+		const numbersTyped = rows[0].some((slot) => slot.code && typed(slot.code));
+		return { rows: numbersTyped ? rows : rows.slice(1), units: KEYBOARD_UNITS };
+	});
 	const tableRows = $derived(
 		[...keys].sort((a, b) => b.ratio - a.ratio).map((k) => ({ ...k, label: labelFor(k.code) }))
 	);
@@ -42,7 +52,7 @@
 	function binFor(stat: KeyStat | undefined): Bin | null {
 		if (!stat) return null;
 		if (view === 'speed') return stat.samples ? speedBin(stat.ratio) : null;
-		return errorBin(stat.errorRate);
+		return errorBin(stat.errorRate, stat.errors);
 	}
 
 	function describe(stat: KeyStat, label: string): string {
@@ -85,12 +95,12 @@
 
 	<div
 		class="keyboard"
-		style:--units={KEYBOARD_UNITS}
+		style:--units={drawing.units}
 		bind:clientWidth={width}
 		role="group"
 		aria-label="Keyboard heatmap"
 	>
-		{#each KEYBOARD_ROWS[layout.form] as row, r (r)}
+		{#each drawing.rows as row, r (r)}
 			<div class="row">
 				{#each row as slot, s (s)}
 					{@const stat = slot.code ? byCode.get(slot.code) : undefined}
@@ -148,13 +158,31 @@
 		{/if}
 	</div>
 
-	<ul class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-subtle" aria-label="Colour key">
-		{#each legend as item (item.index)}
+	<ul
+		class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-subtle"
+		aria-label="Colour key"
+	>
+		{#if view === 'speed'}
 			<li class="flex items-center gap-1.5">
-				<span class="swatch" style:background="var(--heat-{view}-{item.index})"></span>
-				{item.label}
+				<span aria-hidden="true">Faster</span>
+				<ul class="flex gap-0.5">
+					{#each SPEED_LEGEND as item (item.index)}
+						<li class="flex" title={item.label}>
+							<span class="swatch" style:background="var(--heat-speed-{item.index})"></span>
+							<span class="sr-only">{item.label}</span>
+						</li>
+					{/each}
+				</ul>
+				<span aria-hidden="true">Slower</span>
 			</li>
-		{/each}
+		{:else}
+			{#each ERROR_LEGEND as item (item.index)}
+				<li class="flex items-center gap-1.5">
+					<span class="swatch" style:background="var(--heat-errors-{item.index})"></span>
+					{item.label}
+				</li>
+			{/each}
+		{/if}
 		<li class="flex items-center gap-1.5">
 			<span class="swatch untimed"></span>
 			{view === 'speed' ? 'Not enough data' : 'Not typed'}

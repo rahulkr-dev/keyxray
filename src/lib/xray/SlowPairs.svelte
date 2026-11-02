@@ -1,11 +1,10 @@
 <script lang="ts">
-	import type { PairStat } from '#lib/engine/index.ts';
+	import { slowestPairs, type PairStat } from '#lib/engine/index.ts';
 	import { speedBin } from './scales.ts';
 
 	let { pairs, baselineMs }: { pairs: readonly PairStat[]; baselineMs: number } = $props();
 
-	/** Pairs seen only once are too noisy to call slow. */
-	const shown = $derived(pairs.filter((p) => p.samples >= 2).slice(0, 5));
+	const shown = $derived(slowestPairs(pairs).slice(0, 5));
 	// Leave room after the longest bar for its label.
 	const scaleMax = $derived(Math.max(baselineMs, ...shown.map((p) => p.meanMs)) * 1.45);
 	const at = (ms: number) => `${(ms / scaleMax) * 100}%`;
@@ -20,7 +19,8 @@
 	{#if shown.length}
 		<ul class="flex flex-col gap-2.5">
 			{#each shown as pair (pair.pair)}
-				{@const bin = speedBin(pair.ratio)}
+				{@const ratio = pair.meanMs / baselineMs}
+				{@const bin = speedBin(ratio)}
 				<li class="grid grid-cols-[2.5rem_1fr] items-center gap-3">
 					<span class="font-mono text-sm">{pair.pair}</span>
 					<div class="track">
@@ -32,7 +32,7 @@
 						></span>
 						<span class="ml-2 text-sm whitespace-nowrap">
 							{Math.round(pair.meanMs)} ms
-							<span class="text-xs text-muted">· {(pair.meanMs / baselineMs).toFixed(1)}×</span>
+							<span class="text-xs text-muted">· {ratio.toFixed(1)}×</span>
 						</span>
 					</div>
 				</li>

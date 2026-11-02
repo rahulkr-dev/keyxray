@@ -17,20 +17,25 @@ describe('speedBin', () => {
 
 describe('errorBin', () => {
 	it('separates no errors from a few', () => {
-		expect(errorBin(0)).toEqual({ index: 0, label: 'No errors' });
-		expect(errorBin(0.02).index).toBe(1);
-		expect(errorBin(0.1).index).toBe(2);
-		expect(errorBin(0.5).index).toBe(3);
+		expect(errorBin(0, 0)).toEqual({ index: 0, label: 'No errors' });
+		expect(errorBin(0.02, 2).index).toBe(1);
+		expect(errorBin(0.1, 2).index).toBe(2);
+		expect(errorBin(0.5, 2).index).toBe(3);
 	});
 
 	it('bins on the rounded percentage that is displayed', () => {
 		// 4 of 27 is 14.8%, shown as 15%.
-		expect(errorBin(4 / 27).label).toBe('15% or more');
+		expect(errorBin(4 / 27, 4).label).toBe('15% or more');
 	});
 
 	it('never files a key with a mistake under "No errors"', () => {
-		expect(errorBin(1 / 250).label).toBe('Under 5%');
+		expect(errorBin(1 / 250, 1).label).toBe('Under 5% or one slip');
 		expect(formatPercent(1 / 250)).toBe('<1%');
 		expect(formatPercent(0)).toBe('0%');
+	});
+
+	it('does not let a single mistake on a rarely used key look like a weakness', () => {
+		expect(errorBin(1 / 6, 1).index).toBe(1);
+		expect(errorBin(2 / 6, 2).index).toBe(3);
 	});
 });

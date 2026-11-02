@@ -36,7 +36,7 @@
  * lightness from the neutral midpoint, and each step names the label ink that
  * reads on it at WCAG AA contrast (4.5:1; checked by
  * src/lib/xray/heat-contrast.spec.ts).
- * Speed is diverging: blue for faster than your average, orange for slower.
+ * Speed is diverging: blue for faster than your typical pace, orange for slower.
  * Errors are sequential toward the error red, which also marks mistakes elsewhere.
  */
 :root {

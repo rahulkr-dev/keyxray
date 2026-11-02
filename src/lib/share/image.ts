@@ -1,4 +1,4 @@
-import type { Layout, SessionStats, XRay } from '#lib/engine/index.ts';
+import { slowestPairs, type Layout, type SessionStats, type XRay } from '#lib/engine/index.ts';
 import { KEYBOARD_ROWS, KEYBOARD_UNITS } from '#lib/xray/keyboard.ts';
 import { speedBin } from '#lib/xray/scales.ts';
 import { layoutRichText, type Line } from './text-layout.ts';
@@ -231,7 +231,7 @@ function drawKeyboard(
 		ctx.stroke();
 	});
 	ctx.fillStyle = theme.subtle;
-	ctx.fillText('slower than my average', stripX + theme.speed.length * 26 + 8, legendY);
+	ctx.fillText('slower than my typical pace', stripX + theme.speed.length * 26 + 8, legendY);
 	ctx.textBaseline = 'alphabetic';
 	return legendY + 8;
 }
@@ -243,7 +243,7 @@ function drawPairs(
 	left: number,
 	top: number
 ) {
-	const pairs = xray.pairs.filter((p) => p.samples >= 2).slice(0, 3);
+	const pairs = slowestPairs(xray.pairs).slice(0, 3);
 	if (!pairs.length) return;
 
 	ctx.textAlign = 'left';
@@ -264,7 +264,7 @@ function drawPairs(
 		const w = Math.max(4, (pair.meanMs / longest) * barMax);
 		ctx.beginPath();
 		ctx.roundRect(barLeft, y - 6, w, 14, [0, 4, 4, 0]);
-		ctx.fillStyle = theme.speed[speedBin(pair.ratio).index];
+		ctx.fillStyle = theme.speed[speedBin(ratio).index];
 		ctx.fill();
 
 		ctx.fillStyle = theme.subtle;

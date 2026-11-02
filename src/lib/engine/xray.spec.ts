@@ -3,7 +3,7 @@ import { LAYOUTS } from './layouts';
 import { TypingSession } from './session';
 import { computeStats } from './stats';
 import { typeTimed } from './testing';
-import { analyze } from './xray';
+import { analyze, slowestPairs } from './xray';
 
 const PANGRAM = 'the quick brown fox jumps over the lazy dog';
 const steady = () => 100;
@@ -66,8 +66,40 @@ describe('analyze', () => {
 		expect(xray.insight.title).toEqual([
 			'Your ',
 			{ code: 'ou' },
-			' is 3.0× slower than your average'
+			' is 3.0× slower than your typical pace'
 		]);
+	});
+
+	it('names the lower multiple when headlining two slow pairs', () => {
+		const text = 'you out your our loud round about the then there these ' + PANGRAM;
+		const gap = (prev: string, next: string) =>
+			prev + next === 'ou' ? 400 : prev + next === 'th' ? 300 : 100;
+		const xray = xrayFor(text, text, gap)!;
+
+		expect(xray.insight.title).toEqual([
+			'Your ',
+			{ code: 'ou' },
+			' and ',
+			{ code: 'th' },
+			' are at least 3.0× slower than your typical pace'
+		]);
+	});
+
+	it('ranks reported pairs by measured time, leaving out pairs seen once', () => {
+		const pair = (name: string, meanMs: number, samples: number, ratio: number) => ({
+			pair: name,
+			meanMs,
+			samples,
+			ratio
+		});
+		// The first is ahead on smoothed ratio, as a pair with more samples can be.
+		const ranked = slowestPairs([
+			pair('re', 305, 20, 1.65),
+			pair('gh', 341, 3, 1.5),
+			pair('ze', 900, 1, 2)
+		]);
+
+		expect(ranked.map((p) => p.pair)).toEqual(['gh', 're']);
 	});
 
 	it('smooths sparse pairs toward the average so one slow sample does not dominate', () => {

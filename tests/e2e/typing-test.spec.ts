@@ -86,6 +86,8 @@ test('Enter starts a new test from the results, Tab moves through them', async (
 	await completeTest(page);
 
 	await page.keyboard.press('Tab');
+	await expect(page.getByRole('link', { name: /^Start today’s practice/ })).toBeFocused();
+	await page.keyboard.press('Tab');
 	await expect(page.getByRole('button', { name: 'Share my X-Ray' })).toBeFocused();
 
 	await page.locator('article h1').focus();
