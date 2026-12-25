@@ -1,8 +1,26 @@
 <h1><img src="static/logo.svg" alt="keyxray" height="48"></h1>
 
-A touch-typing coach for typists stuck on a plateau. A 60-second test produces a **Keyboard X-Ray**: which keys, letter pairs and fingers slow you down. Daily practice drills what the X-Ray finds, and a library of ten classics lets you type real books in five-minute parts.
+[![CI](https://github.com/rahulkr-dev/keyxray/actions/workflows/ci.yml/badge.svg)](https://github.com/rahulkr-dev/keyxray/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Product and engineering documents are in [`docs/`](docs/README.md).
+A free touch-typing coach for typists stuck on a plateau. A 60-second test produces a **Keyboard X-Ray**: which keys, letter pairs and fingers slow you down. Daily practice then drills what the X-Ray finds.
+
+**[Try it at keyxray.pages.dev](https://keyxray.pages.dev/)**. There's no account, and your typing history stays in your browser.
+
+![A Keyboard X-Ray report after a typing test](docs/images/xray.png)
+
+## Features
+
+- **Daily practice:** about seven minutes, planned from your own weakest letter pairs. The drill changes when your speed stops improving.
+- **Library:** ten classic books, split into five-minute parts.
+- **Your own texts:** paste text, or import an EPUB, a text file or a web page.
+- **Code mode:** snippets in JavaScript, TypeScript, Python, Go, Rust and SQL.
+- **Languages:** beginner passages in Spanish and French, with a gloss for every word.
+- **Layouts:** 30-day programmes for learning Colemak or Dvorak.
+- **Races and rhythm:** race a replay of your best test, or type to a metronome.
+- **Progress:** a words-per-minute chart by day.
+
+Built with SvelteKit, TypeScript, Tailwind CSS and IndexedDB, and hosted on Cloudflare Pages. Product and engineering documents are in [`docs/`](docs/README.md).
 
 ## Development
 
@@ -63,3 +81,13 @@ The logo's geometry lives in `src/lib/logo.ts`. After changing it, regenerate th
 node scripts/build-logo.ts
 node scripts/build-og-image.ts
 ```
+
+## Contributing
+
+Bug reports and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately, as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+The code is released under the [MIT license](LICENSE).
+
+The book texts in `static/books/` are in the public domain in the United States and aren't covered by that license. They were adapted from [Project Gutenberg](https://www.gutenberg.org/) plain texts: the Project Gutenberg header, footer and license were removed, and punctuation was simplified for typing. This project isn't affiliated with or endorsed by Project Gutenberg. If you're outside the United States, check the copyright law where you live.
