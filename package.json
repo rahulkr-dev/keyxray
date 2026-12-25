@@ -2,6 +2,13 @@
 	"name": "keyxray",
 	"private": true,
 	"version": "0.0.1",
+	"description": "A touch-typing coach: a 60-second test that X-rays your keyboard, plus daily practice",
+	"license": "MIT",
+	"homepage": "https://keyxray.pages.dev/",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/rahulkr-dev/keyxray.git"
+	},
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
