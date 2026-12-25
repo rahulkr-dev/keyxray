@@ -6,6 +6,17 @@ import { completePart, completeTest, shownText } from './helpers';
 test.skip(({ browserName }) => browserName !== 'chromium', 'Accessibility checks run in Chromium');
 
 async function expectNoViolations(page: Page) {
+	// Colours measured in the middle of a fade aren't the ones people read.
+	await page.evaluate(() =>
+		Promise.allSettled(
+			document
+				.getAnimations()
+				.filter(
+					(a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity
+				)
+				.map((a) => a.finished)
+		)
+	);
 	const { violations } = await new AxeBuilder({ page })
 		.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
 		.analyze();
@@ -91,7 +102,14 @@ const states: [string, (page: Page) => Promise<void>][] = [
 		}
 	],
 	['code', (page) => page.goto('/code').then(() => undefined)],
-	['your texts', (page) => page.goto('/texts').then(() => undefined)],
+	[
+		'your texts',
+		async (page) => {
+			await page.goto('/texts');
+			// The form fades in from its disabled state once the page is live.
+			await expect(page.getByRole('button', { name: 'Add text' })).toBeEnabled();
+		}
+	],
 	['languages', (page) => page.goto('/languages').then(() => undefined)],
 	['switch layouts', (page) => page.goto('/switch').then(() => undefined)],
 	['not found', (page) => page.goto('/read/nope/1').then(() => undefined)]
